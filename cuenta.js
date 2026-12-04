@@ -207,7 +207,7 @@ function paintGate() {
   const body = gateState === 'loading' ? '<p class="ibsub">Cargando tu progreso…</p>'
     : gateState === 'offline' ? `<p class="ibsub">Necesitas internet para entrar en tu cuenta la primera vez.</p><button class="ibgo" data-ibx="reintentar">Reintentar</button>`
     : formHTML() + `<p class="ibnote">Tu progreso se guarda en tu cuenta y lo recuperas en cualquier móvil. Tu correo nunca se muestra a nadie.</p>`;
-  gate.innerHTML = `<div class="ibbox"><img src="logo.png" alt="" class="iblogo"><h1>In Brass</h1><p class="ibsub">Trompeta y afinación en grupo</p>${body}${msg ? `<p class="ibmsg">${escH(msg)}</p>` : ''}</div>`;
+  gate.innerHTML = `<div class="ibbox"><img src="icon-512.png" alt="" class="iblogo"><h1>In Brass</h1><p class="ibsub">Trompeta y afinación en grupo</p>${body}${msg ? `<p class="ibmsg">${escH(msg)}</p>` : ''}</div>`;
 }
 
 /* ---------- pestaña Ranking ---------- */
