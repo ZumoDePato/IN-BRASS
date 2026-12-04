@@ -463,6 +463,7 @@ body.igModal .tabbar{display:none}
 .dinote{color:var(--soft);font-size:13.5px;margin:16px 0 0;line-height:1.4}
 .distat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.distat div{background:var(--chip);border-radius:16px;padding:12px}.distat b{display:block;font-size:22px;font-weight:800}.distat small{display:block;color:var(--soft);font-size:12px;line-height:1.25}
 /* ===== ranking (cuentas Firebase) ===== */
+.acct{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--chip)}.acct>span{flex:1;min-width:0}.acct b{display:block;font-size:15.5px}.acct small{display:block;font-size:12.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis}.acct .xs{flex:none;color:#ff8577}
 /* podio */
 .ibstage{position:relative;margin:14px -16px 0;height:410px;overflow:hidden;background:radial-gradient(70% 55% at 50% 22%,rgba(226,177,60,.22),transparent 70%),radial-gradient(120% 40% at 50% 100%,#1c160b,transparent 70%),#0b0b0c;color:#ededee;color-scheme:dark}
 .ibstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(180deg,#2a2112,#0b0b0c)}
@@ -740,6 +741,7 @@ html.standalone input,html.standalone textarea{-webkit-user-select:text;user-sel
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheet" aria-label="Opciones" hidden>
  <div class="grab"></div><h3>Opciones</h3>
+ <div class="sec" id="acctSec" hidden><p class="lab">Tu cuenta</p><div class="acct"><span><b id="acctName"></b><small id="acctMail"></small></span><button class="xs" id="acctOut">Cerrar sesión</button></div><p class="hint" style="margin:8px 0 0">Antes de salir se guarda todo tu progreso en la nube; en este móvil se borra para que pueda entrar otra persona.</p></div>
  <div class="sec"><p class="lab">Compás de descanso</p><div class="seg" id="restS"></div><p class="hint" style="margin:8px 0 0">Mete compases de silencio de la misma duración que lo tocado. La música y el metrónomo no paran. <b>Uno y uno</b>: la app toca cada compás (en gris) mientras descansas y tú lo repites en el siguiente.</p></div>
  <div class="sec"><p class="lab">Registro</p><div class="seg" id="range"></div></div>
  <div class="sec"><p class="lab">Digitación</p><div class="seg" id="fing"></div>
@@ -2797,6 +2799,7 @@ $('#restB').onclick=()=>{const i=REST_M.findIndex(r=>r[0]===S().rest);const n=RE
 
 /* sheet */
 function openSheet(){
+ {const a=window.IB&&IB.info&&IB.info();$('#acctSec').hidden=!a;if(a){$('#acctName').textContent=a.name;$('#acctMail').textContent=a.email}}
  seg($('#restS'),REST_M,st.rest,setRest);
  seg($('#range'),Object.entries(RANGES).map(([k,r])=>[k,r.n+'<small>'+r.d+'</small>']),st.range,id=>{stop();st.range=id;save();mark($('#range'),id);if(view==='ex')render(true);if($('#rangeH'))mark($('#rangeH'),id);if(view==='ses')renderPlan()});
  seg($('#fing'),[['off','Ocultar'],['dots','Pistones'],['num','Números']],st.fing,id=>{st.fing=id;save();mark($('#fing'),id);$('#legend').hidden=id!=='dots';draw(true)});$('#legend').hidden=st.fing!=='dots';
@@ -2806,7 +2809,7 @@ function openSheet(){
  ['#xPdf','#xCat','#xXml','#xCopy'].forEach(s=>$(s).hidden=view!=='ex');
  $('#scrim').hidden=$('#sheet').hidden=false;requestAnimationFrame(()=>{$('#scrim').classList.add('open');$('#sheet').classList.add('open')})}
 function closeSheet(){$('#scrim').classList.remove('open');$('#sheet').classList.remove('open');setTimeout(()=>{$('#scrim').hidden=$('#sheet').hidden=true},reduce?0:300)}
-$('#optBtn').onclick=openSheet;$('#scrim').onclick=closeSheet;
+$('#optBtn').onclick=openSheet;$('#acctOut').onclick=()=>{closeSheet();window.IB&&IB.logout()};$('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 let ty0=null;$('#sheet').addEventListener('touchstart',e=>{ty0=$('#sheet').scrollTop<=0?e.touches[0].clientY:null},{passive:true});
 $('#sheet').addEventListener('touchend',e=>{if(ty0!=null&&e.changedTouches[0].clientY-ty0>70)closeSheet();ty0=null});

@@ -312,6 +312,6 @@ async function boot() {
   fa.onAuthStateChanged(auth, u => onUser(u).catch(e => { console.warn(e); if (u && LS.get('ib_uid') === u.uid) start(); }));
 }
 
-window.IB = { render, sync };
+window.IB = { render, sync, logout, info: () => user && prof ? { name: prof.name, email: user.email || '' } : null };
 boot();
 X.redraw();
