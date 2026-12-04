@@ -1,0 +1,8 @@
+{
+  "appId": "es.rubeats.brasso",
+  "appName": "Brasso",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
