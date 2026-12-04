@@ -462,6 +462,64 @@ body.igModal .tabbar{display:none}
 .dirnd{margin-top:18px}
 .dinote{color:var(--soft);font-size:13.5px;margin:16px 0 0;line-height:1.4}
 .distat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.distat div{background:var(--chip);border-radius:16px;padding:12px}.distat b{display:block;font-size:22px;font-weight:800}.distat small{display:block;color:var(--soft);font-size:12px;line-height:1.25}
+.dpat{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-radius:12px;padding:3px}.dpat::-webkit-scrollbar{display:none}
+.dpat button{flex:1 0 auto;min-height:34px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:700;color:var(--soft)}.dpat button.goal{color:var(--acc)}.dpat button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dcfg{margin:8px 2px 0;font-size:13px;color:var(--soft)}.dcfg b{color:var(--acc)}
+.dchk.up{background:linear-gradient(100deg,#a8781a,#ffe08a 45%,#e2b13c 55%,#a8781a);background-size:250% 100%;color:#1a1408;box-shadow:none;animation:rkshine 2.4s linear infinite}
+.dtop .med{margin-right:2px}.dtop b.rkn{display:inline-block}
+/* medallas */
+.med{--g:linear-gradient(145deg,#5a5a60,#2a2a2e);position:relative;flex:none!important;font-style:normal;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--g);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);overflow:hidden}
+.med i{font-style:normal;font-weight:800;font-size:11px;color:rgba(0,0,0,.55);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.med.mbig{width:46px;height:46px;min-height:0;padding:0}.med.mbig i{font-size:15px}
+.med.rk-none{--g:var(--chip2);box-shadow:inset 0 0 0 1.5px var(--line)}.med.rk-none i{color:var(--soft);text-shadow:none}
+.rk-madera{--g:repeating-linear-gradient(100deg,#8a5a2b 0 3px,#a8743d 3px 7px,#6f4520 7px 9px,#b98549 9px 14px)}
+.rk-bronce{--g:linear-gradient(135deg,#f6cfa6,#c07a3c 35%,#7a4219 60%,#e0a36b 85%,#8d4f22)}
+.rk-plata{--g:linear-gradient(135deg,#ffffff,#c9ccd1 30%,#8d939c 55%,#eef0f2 78%,#9aa0a8)}
+.rk-oro{--g:linear-gradient(135deg,#fff3c4,#e8b93f 30%,#a8781a 55%,#ffe08a 78%,#b8861f)}
+.rk-platino{--g:linear-gradient(135deg,#ffffff,#cfdbe2 25%,#8fa3ae 50%,#f1f7fa 72%,#a9bcc6)}
+.rk-diamante{--g:linear-gradient(135deg,#ffffff,#9be7ff 25%,#b9a7ff 48%,#e8fbff 66%,#62c8f5 85%,#ffffff)}
+.rk-cromatico{--g:linear-gradient(120deg,#ff5e7e,#ffb347,#ffe66d,#5cf2a5,#4dc9ff,#9b7bff,#ff5ec4,#ff5e7e)}
+.med.rk-oro::after,.med.rk-platino::after,.med.rk-diamante::after,.med.rk-cromatico::after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:rksweep 2.8s ease-in-out infinite}
+.med.rk-cromatico{background-size:300% 300%;animation:rkhue 4s linear infinite;box-shadow:0 0 12px rgba(155,123,255,.6),inset 0 1px 1px rgba(255,255,255,.6)}
+.med.rk-diamante{box-shadow:0 0 10px rgba(130,220,255,.55),inset 0 1px 1px rgba(255,255,255,.7)}
+/* nombre de la escala con la textura de su rango */
+.rkn{display:inline-block;position:relative;font-weight:800;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.rkn.rk-none{background:none;color:var(--ink);-webkit-text-fill-color:currentColor;filter:none}
+.rkn.rk-madera{background-size:60px 100%}
+.rkn.rk-oro,.rkn.rk-platino,.rkn.rk-diamante{background-size:220% 100%;animation:rkshine 3.2s linear infinite}
+.rkn.rk-cromatico{background-size:300% 100%;animation:rkshine 2.6s linear infinite;filter:drop-shadow(0 0 6px rgba(155,123,255,.55))}
+.rkn.rk-diamante::after,.rkn.rk-cromatico::after{content:"✦";position:absolute;right:-12px;top:-8px;font-size:11px;-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 0 6px #fff,0 0 12px #9be7ff;animation:rktw 1.8s ease-in-out infinite}
+@keyframes rkshine{to{background-position:-220% 0}}
+@keyframes rksweep{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@keyframes rkhue{to{background-position:300% 0}}
+@keyframes rktw{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
+/* inventario */
+.rkcount{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}.rkcount div{display:grid;justify-items:center;gap:2px;background:var(--chip);border-radius:14px;padding:8px 2px}.rkcount b{font-size:16px;line-height:1.1}.rkcount small{font-size:9.5px;color:var(--soft);white-space:nowrap}
+.rkhelp{margin-top:10px;background:var(--chip);border-radius:16px;padding:10px 14px}.rkhelp summary{font-weight:700;font-size:14px;cursor:pointer}.rkhelp ol{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.rkhelp li{display:flex;gap:10px;align-items:center}.rkhelp li small{display:block;color:var(--soft);font-size:12.5px}
+.invl{display:grid;gap:10px;margin-top:10px}
+.inv{position:relative;overflow:hidden;background:var(--chip);border-radius:18px;padding:12px 14px;animation:rise .35s both}
+.inv:not(.rk-none)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--g);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9;pointer-events:none}
+.inv.rk-cromatico::before{background-size:300% 300%;animation:rkhue 4s linear infinite}
+.inv.rk-diamante,.inv.rk-cromatico{box-shadow:0 0 22px -6px rgba(130,200,255,.55)}
+.inv.rk-diamante::after,.inv.rk-cromatico::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 30%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 78% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 90% 70%,#fff 0 1.4px,transparent 2.4px),radial-gradient(circle at 40% 85%,#fff 0 1px,transparent 2px);animation:rktw 2.4s ease-in-out infinite}
+.inv.rk-oro::after,.inv.rk-platino::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%);background-size:250% 100%;animation:rkshine 4s linear infinite}
+.invh{display:flex;align-items:center;gap:12px}.invh>span{flex:1;min-width:0}.invh .rkn{font-size:16.5px}.invh small{display:block;color:var(--soft);font-size:12.5px}
+.invp{margin-top:10px}.invp .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}.invp .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--acc),#ffe08a);transition:width .6s}
+.invp small{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:var(--soft)}.invp small b{color:var(--ink)}.invp .med{width:18px;height:18px}.invp .med i{font-size:7px}
+.invr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.invr span{font-size:12px;background:var(--bg);border-radius:10px;padding:5px 9px;color:var(--soft)}.invr span.ok{color:var(--acc)}.invr em{font-style:normal;opacity:.7;margin-left:6px}
+.invmax{margin:8px 0 0;font-size:13px;color:var(--acc);font-weight:700}
+/* subida de rango */
+.rkup{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .25s}
+.rkup.out{opacity:0;transition:opacity .25s}
+.rkbox{position:relative;width:min(88vw,340px);text-align:center;background:#121214;color:#ededee;border-radius:26px;padding:26px 20px 20px;animation:rkpop .5s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 60px -10px rgba(255,220,140,.45)}
+.rkbox::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:2px;background:var(--g);background-size:300% 300%;animation:rkhue 4s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.rkbox small{text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#9a9aa2;font-weight:700}
+.rkbox .med{width:92px;height:92px;margin:14px auto 10px}.rkbox .med i{font-size:28px}
+.rkbox h2{font-size:26px;margin:0;line-height:1.15}.rkbox p{color:#9a9aa2;margin:8px 0 16px}.rkbox p b{color:#ededee}
+.rkbox button{width:100%;min-height:46px;border-radius:14px;background:#ededee;color:#141416;font-weight:800}
+@keyframes fade{from{opacity:0}}
+@keyframes rkpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rkn,.med,.med::after,.inv::before,.inv::after,.rkbox,.rkbox::before,.dchk.up{animation:none!important}}
 .dicol{display:grid;gap:8px;margin-top:10px}.dicg{background:var(--chip);border-radius:16px;padding:11px 12px}.dicgh{display:flex;justify-content:space-between;align-items:baseline}.dicgh b{font-size:14.5px}.dicgh small{color:var(--soft);font-size:12.5px}
 .dicgk{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.dicgk i{font-style:normal;font-size:11.5px;font-weight:700;min-width:32px;text-align:center;padding:4px 5px;border-radius:8px;color:var(--soft);opacity:.45;box-shadow:inset 0 0 0 1px var(--chip2)}
 .dicgk i.on{opacity:1;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--acc)}.dicgk i.pl{opacity:1;background:var(--acc);color:var(--accInk);box-shadow:none}
@@ -927,9 +985,9 @@ function metGen(ctx,v){const x=MET_EX[v];if(!x||!x.notas)return {ev:[],empty:'Pe
  return {ev,ts,beam:x.bm,title:x.t,meta:base+(P.errs.length?' · ⚠ revisar: '+P.errs.slice(0,2).join('; '):''),
   tip:(x.tip?x.tip+' ':'')+base+'. '+(x.tipo==='patron'?'Puedes cambiar la tonalidad y la escala.':'Puedes transportarlo a cualquier tonalidad.')}}
 const metVars=()=>Object.values(MET_EX).filter(e=>e.notas).map(e=>[e.id,e.t]);
-const INTV={t3:[2,'terceras'],t4:[3,'cuartas'],t5:[4,'quintas'],t6:[5,'sextas']};
+const INTV={t3:[2,'terceras'],t4:[3,'cuartas'],t5:[4,'quintas'],t6:[5,'sextas'],t7:['sep','séptimas'],t8:['oct','octavas']};
 /* escala por intervalos: cada grado con el que está k grados más arriba; sube hasta donde llega el registro y baja en espejo */
-function intGen(ctx,v){const [k,nom]=INTV[v],ev=[];
+function intGen(ctx,v){let [k,nom]=INTV[v];const ev=[];if(k==='oct')k=ctx.len;else if(k==='sep')k=ctx.len-1;
  let imax=0;while(midiOf(ctx.deg(imax+1+k,1))<=ctx.top)imax++;
  if(midiOf(ctx.deg(k,1))>ctx.top)return {ev:[],empty:'Este registro no llega para escala por '+nom+'.'};
  const pair=(i,j,dir)=>{const a=ctx.deg(i,dir),b=ctx.deg(j,dir),ns=[N(a,E_,{f:fOf(a)}),N(b,E_,{f:fOf(b)})];ev.push(...ns);slur(ns)};
@@ -968,7 +1026,7 @@ function patGen(ctx,v){const P=PATS[v],ev=[],top=ctx.nOct*ctx.len;
  const t0=ctx.deg(0);finish(ev,t0,{f:fOf(t0)});return {ev}}
 
 const CATS=[
- {id:'esc',n:'Escalas',scale:true,tempo:84,gen:scaleGen,vars:[['corcheas','Corcheas ligadas'],['semis','Semicorcheas'],['negras','Negras picadas'],['cinco','Escalita de 5 notas'],['t3','Por terceras'],['t4','Por cuartas'],['t5','Por quintas'],['t6','Por sextas']],
+ {id:'esc',n:'Escalas',scale:true,tempo:84,gen:scaleGen,vars:[['corcheas','Corcheas ligadas'],['semis','Semicorcheas'],['negras','Negras picadas'],['cinco','Escalita de 5 notas'],['t3','Por terceras'],['t4','Por cuartas'],['t5','Por quintas'],['t6','Por sextas'],['t7','Por séptimas'],['t8','Por octavas']],
   tip:'Empieza lento y sube el metrónomo solo cuando la escala salga tres veces seguidas sin fallo. Mantén el aire constante en los cambios de registro: el sonido de la nota aguda debe tener el mismo color que la grave.'},
  {id:'pat',n:'Patrones',scale:true,tempo:92,gen:patGen,vars:Object.entries(PATS).map(([k,p])=>[k,p.n]),
   tip:'Toca cada grupo como una pequeña frase con dirección, no como notas sueltas. Cuando lo tengas, cambia de escala o de tonalidad: el patrón debe sonar igual de fácil en todas.'},
@@ -2302,6 +2360,35 @@ const diDone=L=>Object.values(L.res||{}).some(r=>r.done);
 const diHist=(id,before)=>DI.days.filter(L=>L.res&&L.res[id]&&L.res[id].done&&(before==null||L.i<before)).map(L=>({d:L.d,i:L.i,bpm:L.res[id].bpm,r:L.res[id].r}));
 /* nuevas variadas: va alternando entre los tipos de escala elegidos (no solo mayores).
    Progresivo: de cada tipo sale la más fácil que falte; aleatorio: tipos y tonos al azar. avoid = tipos a evitar si se puede */
+/* ===== Rangos de cada escala =====
+   Se suben haciendo la escala completa (marcada como hecha, valorada Bien o Regular) con cierta variante y tempo de negra.
+   Son acumulativos: para Oro hace falta también Plata, Bronce y Madera. */
+const DI_PAT=[['n','Normal','corcheas'],['t3','3.ªs','t3'],['t4','4.ªs','t4'],['t5','5.ªs','t5'],['t6','6.ªs','t6'],['t7','7.ªs','t7'],['t8','8.ªs','t8']];
+const DI_PATN={n:'escala normal',t3:'por terceras',t4:'por cuartas',t5:'por quintas',t6:'por sextas',t7:'por séptimas',t8:'por octavas'};
+const DI_RK=[
+ {k:'madera',n:'Madera',req:[['n',60]]},
+ {k:'bronce',n:'Bronce',req:[['n',70]]},
+ {k:'plata',n:'Plata',req:[['n',80]]},
+ {k:'oro',n:'Oro',req:[['t3',90]]},
+ {k:'platino',n:'Platino',req:[['t3',100],['t4',100]]},
+ {k:'diamante',n:'Diamante',req:[['t4',110],['t5',110]]},
+ {k:'cromatico',n:'Cromático',req:[['t4',150],['t5',150],['t6',150],['t7',150],['t8',150]]}];
+const diBest=id=>{DI.best=DI.best||{};return DI.best[id]||{}};
+/* rango actual: índice del último rango cumplido seguido (-1 = sin rango) */
+function diRank(id){const b=diBest(id);let i=-1;for(const r of DI_RK){if(r.req.every(([p,t])=>(b[p]||0)>=t))i++;else break}return i}
+/* progreso hacia el siguiente rango (0–1) y requisitos con lo que llevas */
+function diNext(id){const i=diRank(id),nx=DI_RK[i+1];if(!nx)return null;const b=diBest(id),base=40;
+ const reqs=nx.req.map(([p,t])=>({p,t,v:b[p]||0,ok:(b[p]||0)>=t}));
+ const pr=reqs.reduce((a,r)=>a+Math.max(0,Math.min(1,(r.v-base)/(r.t-base))),0)/reqs.length;return {rk:nx,i:i+1,reqs,pr}}
+/* lo que conviene tocar para subir: la primera variante que falta del siguiente rango */
+function diGoal(id){const n=diNext(id);if(!n)return null;const r=n.reqs.find(x=>!x.ok);return r?{...r,rk:n.rk}:null}
+function diMedal(i,big){const r=DI_RK[i];return `<em class="med rk-${r?r.k:'none'}${big?' mbig':''}" aria-hidden="true"><i>${r?['M','B','P','O','Pt','D','C'][i]:'?'}</i></em>`}
+const diRkName=(id,i)=>`<b class="rkn rk-${i>=0?DI_RK[i].k:'none'}" data-t="${escH(diName(id))}">${escH(diName(id))}</b>`;
+/* migra lo ya tocado en el diario (antes no había variante: cuenta como escala normal) */
+if(!DI.best){DI.best={};DI.days.forEach(L=>Object.entries(L.res||{}).forEach(([id,r])=>{if(r.done&&r.r!=='mal'){const p=r.pat||'n',b=DI.best[id]=DI.best[id]||{};b[p]=Math.max(b[p]||0,r.bpm)}}))}
+function diRankUp(id,before){const a=diRank(id);if(a<=before)return;const r=DI_RK[a];buzz&&buzz([20,40,60]);
+ const o=document.createElement('div');o.className='rkup';o.innerHTML=`<div class="rkbox rk-${r.k}"><small>¡Nuevo rango!</small>${diMedal(a,true)}<h2 class="rkn rk-${r.k}" data-t="${escH(diName(id))}">${escH(diName(id))}</h2><p>Rango <b>${r.n}</b>${DI_RK[a+1]?` · siguiente: ${DI_RK[a+1].n}`:' · lo máximo'}</p><button>Genial</button></div>`;
+ o.onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250)};document.body.appendChild(o)}
 function diFresh(n,skip,avoid){const c=diPool().filter(id=>!DI.intro.includes(id)&&!(skip||[]).includes(id)),rnd=DI.cfg.orden==='rand';
  const by={};c.forEach(id=>{const t=id.split(':')[0];(by[t]=by[t]||[]).push(id)});if(rnd)for(const t in by)by[t]=diShuf(by[t]);
  let ts=Object.keys(by);ts=rnd?diShuf(ts):ts.sort((a,b)=>DI_TIPOS.indexOf(a)-DI_TIPOS.indexOf(b));
@@ -2324,7 +2411,7 @@ function diToday(){const t=diYmd(new Date());let L=DI.days[DI.days.length-1];
  const n=Math.min(b,3),rf=b?DI.blocks[b-1-((k-1)%n)]:[];
  L={d:t,i,b,k,nw:DI.blocks[b].slice(),rf:rf.slice(),res:{}};DI.days.push(L);diSave();return L}
 const diLast=(id,L)=>{const h=diHist(id,L.i);return h[h.length-1]||null};
-const diRow=(id,L)=>{if(!L.res[id]){const l=diLast(id,L);L.res[id]={bpm:l?l.bpm:DI_T0,r:null,done:false}}return L.res[id]};
+const diRow=(id,L)=>{if(!L.res[id]){const l=diLast(id,L),g=diGoal(id),b=diBest(id),p=g?g.p:'n';L.res[id]={bpm:b[p]?b[p]:g&&p!=='n'?Math.max(DI_T0,g.t-20):l?l.bpm:DI_T0,r:null,done:false,pat:p}}if(!L.res[id].pat)L.res[id].pat='n';return L.res[id]};
 
 /* temporizadores por franja (cuenta atrás, siguen corriendo aunque abras una escala) */
 const DIT={tab:'hoy',nw:{len:900,left:900,run:false,t:0},rf:{len:300,left:300,run:false,t:0},play:null};
@@ -2335,14 +2422,17 @@ setInterval(()=>{for(const k of['nw','rf']){const f=DIT[k];if(!f.run)continue;co
   const el=document.querySelector(`#dia [data-tm="${k}"]`);if(el)el.textContent=mmss(Math.ceil(l))}},500);
 
 function diTimer(k){const f=DIT[k];return `<div class="ditimer"><b data-tm="${k}">${mmss(Math.ceil(diLeft(f)))}</b><button data-act="tgl" data-f="${k}">${f.run?'Pausa':diLeft(f)<f.len?'Seguir':'Empezar'}</button><button class="rs" data-act="rst" data-f="${k}" aria-label="Reiniciar">↺</button></div>`}
-function diRowHTML(id,L){const r=diRow(id,L),l=diLast(id,L),sug=l&&l.r==='bien'&&r.bpm<=l.bpm?l.bpm+DI_STEP:null;
+function diRowHTML(id,L){const r=diRow(id,L),l=diLast(id,L),sug=l&&l.r==='bien'&&r.bpm<=l.bpm?l.bpm+DI_STEP:null,ri=diRank(id),g=diGoal(id),pb=diBest(id)[r.pat]||0;
+ const will=!r.done&&g&&r.pat===g.p&&r.bpm>=g.t;
  return `<div class="dirow${r.done?' ok':''}" data-id="${id}">
- <div class="dtop"><span><b>${escH(diName(id))}</b><small>${l?`Última vez: ${l.bpm} bpm${l.r?' · '+DI_RATE[l.r]:''} (${diFecha(l.d)})`:`Primera vez · empieza a ${DI_T0} bpm`}</small></span>
+ <div class="dtop">${diMedal(ri)}<span>${diRkName(id,ri)}<small>${ri>=0?DI_RK[ri].n:'Sin rango'}${g?` · para ${g.rk.n}: ${DI_PATN[g.p]} a ${g.t}`:' · rango máximo'}${l?` · última: ${l.bpm} bpm`:''}</small></span>
  ${L.nw.includes(id)&&!r.done?`<button class="dswap" data-act="swap" aria-label="Cambiar por otra">↻</button>`:''}<button class="dplay" data-act="play" aria-label="Tocar con partitura"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button></div>
  ${sug?`<button class="dsug" data-act="sug" data-v="${sug}">Salió bien: sube a ${sug} bpm</button>`:''}
  <div class="dctl"><div class="dtempo"><button data-act="m" aria-label="Más lento">−</button><b>${r.bpm}<small> bpm</small></b><button data-act="p" aria-label="Más rápido">+</button></div>
  <div class="drate">${Object.entries(DI_RATE).map(([k,n])=>`<button data-act="r" data-v="${k}" class="r-${k}" aria-pressed="${r.r===k}">${n}</button>`).join('')}</div></div>
- <button class="dchk" data-act="done" aria-pressed="${r.done}">${r.done?'✓ Hecha':'Marcar como hecha'}</button></div>`}
+ <div class="dpat" role="group" aria-label="Cómo la haces">${DI_PAT.map(([k,n])=>`<button data-act="pat" data-v="${k}" aria-pressed="${r.pat===k}"${g&&g.p===k?' class="goal"':''}>${n}</button>`).join('')}</div>
+ <p class="dcfg">${escH(cap(DI_PATN[r.pat]))} a ♩ ${r.bpm}${pb?` · tu mejor así: ${pb}`:''}${will?` · <b>¡con esto subes a ${g.rk.n}!</b>`:''}</p>
+ <button class="dchk${will?' up':''}" data-act="done" aria-pressed="${r.done}">${r.done?'✓ Hecha':will?'Confirmar y subir de rango':'Confirmar: hecha así'}</button></div>`}
 function diFranja(k,t,sub,ids,L){const n=ids.filter(id=>L.res[id]&&L.res[id].done).length;
  return `<section class="difr"><div class="dfh"><span><small>Franja ${k==='nw'?1:2} · ${n}/${ids.length}</small><b>${t}</b><em>${sub}</em></span>${diTimer(k)}</div>${ids.map(id=>diRowHTML(id,L)).join('')}</section>`}
 function diSpark(h){if(h.length<2)return '';const W=110,H=30,v=h.map(x=>x.bpm),lo=Math.min(...v),hi=Math.max(...v),sp=hi-lo||1;
@@ -2351,15 +2441,25 @@ function diSpark(h){if(h.length<2)return '';const W=110,H=30,v=h.map(x=>x.bpm),l
 function diColHTML(){const col=new Set(DI.col||[]),play=new Set(DI.days.flatMap(L=>Object.keys(L.res||{}).filter(id=>L.res[id].done)));
  const tipos=DI_TIPOS.filter(t=>DI.cfg.tipos.includes(t)||DI_CUR.some(id=>id.startsWith(t+':')&&col.has(id)));
  const tot=DI_CUR.length,n=DI_CUR.filter(id=>col.has(id)).length;
- return `<h2 class="sect">Tu colección · ${n}/${tot}</h2><p class="dinote" style="margin-top:6px">Cada escala que te sale (también al cambiarla con ↻) se queda aquí. Dorada: ya la has tocado.</p>
+ return `<h2 class="sect">Por desbloquear · ${n}/${tot}</h2><p class="dinote" style="margin-top:6px">Cada escala que te sale (también al cambiarla con ↻) se queda aquí. Dorada: ya la has tocado.</p>
  <div class="dicol">${tipos.map(t=>{const ids=DI_CUR.filter(id=>id.startsWith(t+':')),k=ids.filter(id=>col.has(id)).length;
   return `<div class="dicg"><div class="dicgh"><b>${escH(cap(SCALES[t].n))}</b><small>${k}/${ids.length}</small></div><div class="dicgk">${ids.map(id=>`<i class="${play.has(id)?'pl':col.has(id)?'on':''}" title="${escH(diName(id))}">${KEY_N[+id.split(':')[1]]}</i>`).join('')}</div></div>`}).join('')}</div>`}
+function diInvCard(id){const i=diRank(id),b=diBest(id),n=diNext(id),h=diHist(id),bp=Object.entries(b).sort((x,y)=>y[1]-x[1])[0];
+ const rk=i>=0?DI_RK[i]:null;
+ return `<div class="inv rk-${rk?rk.k:'none'}"><div class="invh">${diMedal(i,true)}<span>${diRkName(id,i)}<small>${rk?rk.n:'Sin rango'}${bp?` · ♩ ${bp[1]} ${DI_PATN[bp[0]]}`:' · aún sin tocar'}</small></span>${diSpark(h)}</div>
+ ${n?`<div class="invp"><div class="bar"><i style="width:${Math.round(n.pr*100)}%"></i></div><small><b>${Math.round(n.pr*100)}%</b> hacia ${diMedal(n.i)} ${n.rk.n}</small></div>
+ <div class="invr">${n.reqs.map(r=>`<span class="${r.ok?'ok':''}">${r.ok?'✓':'○'} ${cap(DI_PATN[r.p])} a ${r.t}<em>${r.v?`llevas ${r.v}`:'sin hacer'}</em></span>`).join('')}</div>`:`<p class="invmax">Rango máximo: dominas esta escala.</p>`}</div>`}
+function diInv(){const col=DI.col||[],ids=[...new Set([...col,...Object.keys(DI.best||{})])].filter(id=>DI_CUR.includes(id));
+ const sorted=ids.sort((a,b)=>diRank(b)-diRank(a)||Math.max(0,...Object.values(diBest(b)))-Math.max(0,...Object.values(diBest(a))));
+ const cnt=DI_RK.map((_,i)=>ids.filter(id=>diRank(id)===i).length);
+ return `<div class="rkcount">${DI_RK.map((r,i)=>`<div>${diMedal(i)}<b>${cnt[i]}</b><small>${r.n}</small></div>`).join('')}</div>
+ <details class="rkhelp"><summary>Cómo se sube de rango</summary><ol>${DI_RK.map((r,i)=>`<li>${diMedal(i)}<span><b class="rkn rk-${r.k}" data-t="${r.n}">${r.n}</b><small>${r.req.map(([p,t])=>cap(DI_PATN[p])+' a '+t).join(' · ')}</small></span></li>`).join('')}</ol><p class="dinote">Tempo de negra. Cuenta cuando confirmas la escala completa en el diario (valorada Bien o Regular). Los rangos van en orden: para Oro necesitas antes Plata.</p></details>
+ <h2 class="sect">Tus escalas · ${ids.length}</h2>${sorted.length?`<div class="invl">${sorted.map(diInvCard).join('')}</div>`:'<p class="dinote">Aún no tienes escalas. Las que te salgan en el diario entran aquí.</p>'}`}
 function diHis(){const days=DI.days.filter(diDone),ids=[...new Set(days.flatMap(L=>Object.keys(L.res).filter(id=>L.res[id].done)))];
- if(!days.length)return diColHTML()+`<p class="dinote">Aún no hay días practicados. Marca tus escalas como hechas en «Hoy» y aquí verás la evolución del tempo de cada una.</p>`;
+ if(!days.length)return diInv()+diColHTML()+`<p class="dinote">Aún no hay días practicados. Marca tus escalas como hechas en «Hoy» y aquí verás la evolución del tempo de cada una.</p>`;
  const rows=ids.map(id=>({id,h:diHist(id)})).sort((a,b)=>b.h[b.h.length-1].i-a.h[a.h.length-1].i);
  return `<div class="distat"><div><b>${days.length}</b><small>días practicados</small></div><div><b>${DI.intro.length}</b><small>escalas introducidas</small></div><div><b>${ids.length}</b><small>escalas tocadas</small></div></div>
- ${diColHTML()}
- <h2 class="sect">Tempo por escala</h2><div class="dilist">${rows.map(({id,h})=>{const a=h[0],z=h[h.length-1];return `<div class="dihr"><span><b>${escH(diName(id))}</b><small>${a.bpm} → ${z.bpm} bpm · ${h.length} ${h.length===1?'día':'días'} · ${diFecha(z.d)}</small></span>${diSpark(h)}<i class="dot r-${z.r||'na'}" title="${z.r?DI_RATE[z.r]:'Sin valorar'}"></i></div>`}).join('')}</div>
+ ${diInv()}${diColHTML()}
  <h2 class="sect">Días practicados</h2><div class="dilist">${days.slice().reverse().map(L=>{const ok=Object.keys(L.res).filter(id=>L.res[id].done);return `<div class="dihr"><span><b>${cap(diFecha(L.d))}</b><small>Bloque ${L.b+1} · día ${L.k}/3 · ${ok.length} ${ok.length===1?'escala':'escalas'}</small></span></div>`}).join('')}</div>`}
 /* ajustes del diario */
 function diCfgHTML(){const c=DI.cfg,P=diPool(),fresh=P.filter(id=>!DI.intro.includes(id)).length;
@@ -2386,8 +2486,8 @@ function diCfgAct(a,v){const c=DI.cfg;
 R.dia=()=>{const el=$('#dia');const L=diToday();
  if(DIT.play){const p=DIT.play;DIT.play=null;const t=st.tempoG||st.tempos['esc:'+(st.vars.esc||'corcheas')];const r=L.res[p];if(r&&t&&!r.done)r.bpm=t;diSave()}
  const all=[...L.nw,...L.rf],n=all.filter(id=>L.res[id]&&L.res[id].done).length;
- el.innerHTML=`<div class="hero"><h1>Diario de escalas</h1><p>Cada día, 4 escalas nuevas y 4 de refresco. Solo cuentan los días que practicas.</p></div>
- <div class="seg ditab"><button data-t="hoy" aria-pressed="${DIT.tab==='hoy'}">Hoy</button><button data-t="his" aria-pressed="${DIT.tab==='his'}">Historial</button><button data-t="cfg" aria-pressed="${DIT.tab==='cfg'}">Ajustes</button></div>
+ el.innerHTML=`<div class="hero"><h1>Diario de escalas</h1><p>Cada día, 4 escalas nuevas y 4 de refresco. Elige cómo la haces, confírmala y sube su rango: de madera a cromático.</p></div>
+ <div class="seg ditab"><button data-t="hoy" aria-pressed="${DIT.tab==='hoy'}">Hoy</button><button data-t="his" aria-pressed="${DIT.tab==='his'}">Inventario</button><button data-t="cfg" aria-pressed="${DIT.tab==='cfg'}">Ajustes</button></div>
  ${DIT.tab==='hoy'?`<div class="today dihead"><span class="ring" style="--p:${Math.round(n/all.length*100)}"><b>${n}/${all.length}</b></span><span><small>Hoy te toca</small><b>Bloque ${L.b+1} · día ${L.k}/3</b><em>${L.k===3?'Último día con estas escalas: llévalas a tu mejor tempo':L.k===1?'Escalas nuevas: empieza lento y limpio':'Repite y sube el tempo si salen bien'}</em></span></div>
  ${diFranja('nw','Escalas nuevas','10–15 min · las mismas 3 días: perfecciónalas y sube el tempo',L.nw,L)}
  ${L.rf.length?diFranja('rf','Refresco','5 min · escalas de bloques anteriores',L.rf,L):`<p class="dinote">En el primer bloque no hay refresco: céntrate en las 4 nuevas.</p>`}
@@ -2402,9 +2502,12 @@ R.dia=()=>{const el=$('#dia');const L=diToday();
   if(a==='swap'){if(r.done)return toast('Ya la has tocado: se queda');const i=L.nw.indexOf(id);if(i<0)return;
    const tl=[...L.nw.map(x=>x.split(':')[0])];let n=diFresh(1,[...L.nw,...L.rf],tl);if(n.length){DI.intro.push(n[0]);toast('Nueva en tu colección: '+diName(n[0]))}else n=diReview(1,[...L.nw,...L.rf]);if(!n.length)return toast('No hay otra escala con tus ajustes');
    if(!diHist(id).length)DI.intro=DI.intro.filter(x=>x!==id);L.nw[i]=n[0];const B=DI.blocks[L.b];const j=B.indexOf(id);if(j>=0)B[j]=n[0];delete L.res[id];diSave();R.dia();return}
-  if(a==='play'){const [sc,k]=id.split(':');const v=st.vars.esc||'corcheas';st.vars.esc=v;st.cat='esc';st.key=+k;st.scale=sc;st.tempos['esc:'+v]=st.tempoG=r.bpm;save();DIT.play=id;location.hash='esc';return}
+  if(a==='play'){const [sc,k]=id.split(':');const v=(DI_PAT.find(x=>x[0]===r.pat)||DI_PAT[0])[2];st.vars.esc=v;st.cat='esc';st.key=+k;st.scale=sc;st.tempos['esc:'+v]=st.tempoG=r.bpm;save();DIT.play=id;location.hash='esc';return}
+  if(['m','p','sug','pat'].includes(a)&&r.done){r.done=false;toast('Cambiada la configuración: vuelve a confirmar')}
   if(a==='m')r.bpm=Math.max(30,r.bpm-DI_STEP);else if(a==='p')r.bpm=Math.min(240,r.bpm+DI_STEP);else if(a==='sug')r.bpm=+b.dataset.v;
-  else if(a==='r')r.r=r.r===b.dataset.v?null:b.dataset.v;else if(a==='done'){r.done=!r.done;if(r.done)buzz&&buzz(8)}
+  else if(a==='pat'){r.pat=b.dataset.v;const bb=diBest(id)[r.pat];if(bb)r.bpm=bb}
+  else if(a==='r'){r.r=r.r===b.dataset.v?null:b.dataset.v;if(r.done&&r.r==='mal')toast('Valorada mal: no cuenta para el rango')}
+  else if(a==='done'){r.done=!r.done;if(r.done){buzz&&buzz(8);if(r.r!=='mal'){const before=diRank(id),bb=DI.best[id]=DI.best[id]||{};bb[r.pat]=Math.max(bb[r.pat]||0,r.bpm);diSave();diRankUp(id,before)}else toast('Valorada mal: se guarda el día, pero no cuenta para el rango')}}
   diSave();const y=window.scrollY;R.dia();window.scrollTo(0,y)}};
 /* tarjeta de Inicio */
 function paintDia(){const el=$('#diaCard');if(!el)return;const L=diToday(),all=[...L.nw,...L.rf],n=all.filter(id=>L.res[id]&&L.res[id].done).length;
