@@ -1,7 +1,7 @@
-const CACHE = 'inbrass-v3';
+const CACHE = 'inbrass-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable.png', './logo.png', './cuenta.js', './firebase-config.js', './ingroup/index.html', './ingroup/corales.js', './ingroup/partitura.js', './ingroup/samples/samples.json', './ingroup/fonts/Leland-ingroup.woff', './ingroup/fonts/Edwin-Roman.woff', './ingroup/fonts/Edwin-Bold.woff', './ingroup/fonts/Edwin-Italic.woff'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 self.addEventListener('activate', event => {
