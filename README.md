@@ -1,8 +1,8 @@
-# Brasso · técnica de trompeta
+# In Brass · trompeta y afinación en grupo
 
 App web instalable (PWA) para estudiar trompeta: ejercicios de técnica escritos en partitura (escalas, patrones, flexibilidad, posiciones fijas, bending, pedales, picado y emisión), sesiones guiadas, PDF y MusicXML, más las herramientas de Trumpet Pro: plan del día, mi rutina, cronómetro, metrónomo, afinador, grabación y análisis, audiciones, biblioteca, coach y progreso.
 
-Incluye **Ingroup** (pestaña «Ingroup» de la barra inferior): afinación en grupo para viento metal — oído, acordes, corales, boquilla y récords — con el estilo dorado y negro de BRASSO.
+Incluye **Ingroup** (pestaña «Ingroup» de la barra inferior): afinación en grupo para viento metal — oído, acordes, corales, boquilla y récords — con el estilo dorado y negro de la app.
 
 ## Usar
 Abre la web publicada con GitHub Pages en Chrome para Android, concede el micrófono y usa ⋮ → Instalar aplicación.
@@ -13,7 +13,7 @@ Fuera de claude.ai, el Coach usa un servidor propio en Cloudflare con su IA grat
 ## Archivos
 - `index.html` — la aplicación completa.
 - `manifest.webmanifest`, `sw.js`, `icon.svg` — instalación y uso sin conexión.
-- `ingroup/` — Ingroup (afinación en grupo). Se abre dentro de BRASSO con `ingroup/index.html?embed=1`; también funciona sola en `ingroup/`. Créditos de sonidos y partituras en [`ingroup/README.md`](ingroup/README.md).
+- `ingroup/` — Ingroup (afinación en grupo). Se abre dentro de In Brass con `ingroup/index.html?embed=1`; también funciona sola en `ingroup/`. Créditos de sonidos y partituras en [`ingroup/README.md`](ingroup/README.md).
 - `coach-worker/` — código del servidor del Coach (no hace falta para que la app funcione).
 
 ## Notación musical

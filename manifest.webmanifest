@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "Brasso · técnica de trompeta",
-  "short_name": "Brasso",
-  "description": "Ejercicios escritos de técnica, sesiones guiadas, afinador, metrónomo, grabación, audiciones y seguimiento para trompeta.",
+  "name": "In Brass · trompeta y afinación en grupo",
+  "short_name": "In Brass",
+  "description": "Técnica de trompeta, sesiones guiadas, afinador, metrónomo, audiciones y afinación en grupo (Ingroup).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
