@@ -42,7 +42,8 @@ css += r"""
 .igroot{min-height:calc(100vh - 60px);background:radial-gradient(120% 60% at 50% 0%,#262013 0%,var(--bg) 65%),var(--bg);overflow-x:clip}
 header .logo{display:none}
 .tabs{position:sticky;top:calc(60px + env(safe-area-inset-top));bottom:auto;left:auto;right:auto;z-index:6;max-width:none;margin:0;padding:6px max(3vw,10px);border-top:0;border-bottom:1px solid var(--line);background:rgba(18,18,20,.92)}
-.tabs button{min-height:42px;grid-auto-flow:column;gap:6px;font-size:13px}.tabs svg{width:18px;height:18px}
+.tabs{padding-left:max(3vw,10px,calc((100% - 760px) / 2));padding-right:max(3vw,10px,calc((100% - 760px) / 2))}
+.tabs button{min-height:42px;grid-auto-flow:column;gap:6px;font-size:13px;justify-content:center;align-items:center}.tabs svg{width:18px;height:18px}
 .wrap{padding-bottom:120px}
 .modal{z-index:200}
 @media(max-width:420px){.tabs button{grid-auto-flow:row;gap:1px;font-size:11px;min-height:46px}}
