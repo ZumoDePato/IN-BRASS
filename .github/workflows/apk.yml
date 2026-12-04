@@ -25,7 +25,7 @@ jobs:
       - name: Preparar web (www)
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest sw.js *.png www/
+          cp index.html manifest.webmanifest sw.js *.png *.js www/
           mkdir -p www/ingroup && cp -r ingroup/*.html ingroup/*.js ingroup/*.png ingroup/*.svg ingroup/fonts ingroup/samples www/ingroup/
           mkdir -p www/ingroup && cp -r ingroup/*.html ingroup/*.js ingroup/*.png ingroup/*.svg ingroup/fonts ingroup/samples www/ingroup/
 

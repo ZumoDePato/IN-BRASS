@@ -288,10 +288,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .tabbar button[aria-current=true]{background:var(--ink);color:var(--bg)}
 body.hasTabs main.view{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tabbar button{padding:0 16px}@media(max-width:420px){.tabbar{gap:2px}.tabbar button{padding:0 12px;gap:6px;font-size:14px}}
-body.inIg{overflow:hidden;background:#121214}body.inIg .topbar,body.inIg .tabbar{color-scheme:dark}body.inIg .topbar{color:#ededee;background:rgba(18,18,20,.92);border-color:#26262a}body.inIg .tabbar button{color:#9a9aa2}body.inIg .tabbar button[aria-current=true]{background:#ededee;color:#141416}
-.igv{position:fixed;left:0;right:0;bottom:0;top:calc(60px + env(safe-area-inset-top));z-index:1;background:#121214}
-.igv iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#121214;color-scheme:dark;opacity:0;transition:opacity .25s}.igv iframe.on{opacity:1}
-.igload{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:#9a9aa2;font-weight:700;font-size:14px}.igload img{width:64px;height:64px;border-radius:16px;animation:igp 1.2s ease-in-out infinite}@keyframes igp{50%{transform:scale(.92);opacity:.7}}
+body.inIg{background:#121214}body.inIg .topbar,body.inIg .tabbar{color-scheme:dark}body.inIg .topbar{color:#ededee;background:rgba(18,18,20,.92);border-color:#26262a}body.inIg .tabbar button{color:#9a9aa2}body.inIg .tabbar button[aria-current=true]{background:#ededee;color:#141416}
+.igv{padding:0!important;min-height:100vh;background:#121214;animation:none!important}
+#igHost{display:block;min-height:calc(100vh - 60px)}
 body.igModal .tabbar{display:none}
 .esttabs{position:sticky;top:calc(env(safe-area-inset-top) + 64px);z-index:5;display:grid;grid-template-columns:1fr 1fr;margin:14px 0 6px;padding:4px;border-radius:18px;background:var(--chip);box-shadow:0 0 0 6px var(--bg)}
 .esttabs button{position:relative;z-index:1;min-height:46px;border-radius:14px;font-weight:800;font-size:16px;color:var(--soft);transition:color .3s}
@@ -722,7 +721,7 @@ html.standalone input,html.standalone textarea{-webkit-user-select:text;user-sel
  <section id="estJ" hidden></section>
 </main>
 <main id="orq" class="view wrapx" hidden></main>
-<main id="igv" class="view igv" hidden></main>
+<main id="igv" class="view igv" hidden><div id="igHost"></div></main>
 <main id="dia" class="view wrapx" hidden></main>
 <main id="mtl" class="view wrapx" hidden></main>
 <main id="cch" class="view wrapx" hidden></main>
@@ -2662,15 +2661,13 @@ function show(v,fwd){const same=view===v&&v==='tp';if(view==='ig'&&v!=='ig')igPa
 $('#back').onclick=()=>{if(view==='ex'&&run){location.hash='sesion';return}if(history.length>1&&location.hash)history.back();else location.hash=''};
 window.addEventListener('hashchange',route);
 /* ===== Ingroup (afinación en grupo) dentro de BRASSO ===== */
-/* Ingroup se carga escondido (sin pantallazo blanco) y se precarga en segundo plano para que abra al momento */
-function igMake(){const box=$('#igv');if(box.querySelector('iframe'))return;
- box.innerHTML='<div class="igload" aria-live="polite"><img src="ingroup/icon-192.png" alt=""><span>Cargando Ingroup…</span></div>';
- const f=document.createElement('iframe');f.title='Ingroup';f.allow='microphone; autoplay';f.className='igf';f.src='ingroup/index.html?embed=1';
- f.onload=()=>{f.classList.add('on');const l=box.querySelector('.igload');if(l)setTimeout(()=>l.remove(),250)};box.appendChild(f)}
-function igOpen(){igMake()}
-window.addEventListener('load',()=>setTimeout(()=>{(window.requestIdleCallback||setTimeout)(igMake)},2500));
-function igPause(){const f=$('#igv iframe');try{f&&f.contentWindow.postMessage('ib-pause',location.origin)}catch(e){}document.body.classList.remove('igModal')}
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data.ibModal==='boolean')document.body.classList.toggle('igModal',e.data.ibModal&&view==='ig')});
+/* Ingroup va integrado (ingroup-app.js, generado desde ingroup/ con tools/build-ingroup.py).
+   Se carga en segundo plano al poco de abrir la app, así que al entrar ya está listo. */
+let igLoad=null;
+function igReady(){if(!igLoad)igLoad=new Promise((ok,ko)=>{if(window.IG)return ok();const sc=document.createElement('script');sc.src='ingroup-app.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)}).then(()=>IG.mount($('#igHost')));return igLoad}
+function igOpen(){igReady().catch(()=>{igLoad=null;toast('No se ha podido abrir Ingroup')})}
+function igPause(){window.IG&&IG.pause()}
+window.addEventListener('load',()=>setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>igReady().catch(()=>{igLoad=null}))},2000));
 
 /* bloquea el zoom en toda la app (Safari ignora user-scalable=no) */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
