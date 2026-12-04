@@ -1,4 +1,4 @@
-const CACHE = 'inbrass-v8';
+const CACHE = 'inbrass-v9';
 const CORE = ['./', './index.html', './manifest.webmanifest', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable.png', './logo.png', './cuenta.js', './firebase-config.js', './ingroup-app.js', './ingroup/index.html', './ingroup/corales.js', './ingroup/partitura.js', './ingroup/samples/samples.json', './ingroup/fonts/Leland-ingroup.woff', './ingroup/fonts/Edwin-Roman.woff', './ingroup/fonts/Edwin-Bold.woff', './ingroup/fonts/Edwin-Italic.woff'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))));
@@ -20,7 +20,8 @@ self.addEventListener('fetch', event => {
   if (event.request.mode === 'navigate') {
     // cada página (BRASSO o Ingroup) se guarda con su propia ruta, sin la parte ?embed=1
     const key = url.origin + url.pathname.replace(/\/$/, '/index.html');
-    event.respondWith(fetch(event.request).then(response => {
+    // no-cache: pregunta siempre al servidor si hay versión nueva (si no, el navegador puede servir una vieja hasta 10 min)
+    event.respondWith(fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(response => {
       if (response && response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(key, copy)); }
       return response;
     }).catch(() => caches.match(key).then(r => r || caches.match('./index.html'))));
