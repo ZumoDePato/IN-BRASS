@@ -1,4 +1,4 @@
-const CACHE = 'inbrass-v4';
+const CACHE = 'inbrass-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable.png', './logo.png', './cuenta.js', './firebase-config.js', './ingroup/index.html', './ingroup/corales.js', './ingroup/partitura.js', './ingroup/samples/samples.json', './ingroup/fonts/Leland-ingroup.woff', './ingroup/fonts/Edwin-Roman.woff', './ingroup/fonts/Edwin-Bold.woff', './ingroup/fonts/Edwin-Italic.woff'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))));
@@ -11,6 +11,11 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  // SDK de Firebase (cuentas y ranking): se guarda para que la app abra también sin conexión
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith(caches.match(event.request).then(c => c || fetch(event.request).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(k => k.put(event.request, cp)); } return r; })));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
     // cada página (BRASSO o Ingroup) se guarda con su propia ruta, sin la parte ?embed=1

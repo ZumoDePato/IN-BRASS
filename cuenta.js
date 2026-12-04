@@ -1,76 +1,117 @@
-/* ===== In Brass · cuentas y ranking de jugadores (Firebase) =====
-   Cuentas con email y contraseña (recuperación por correo).
+/* ===== In Brass · cuenta, progreso en la nube y ranking (Firebase) =====
+   - Al abrir la app hay que entrar o crear cuenta (correo + contraseña, recuperación por correo).
+   - Todo el progreso (lo que la app guarda en el móvil: diario, rangos, rutinas, Ingroup…) se copia en la nube
+     y se recupera al entrar en otro móvil.
+   - Todos los jugadores están en el ranking; con el modo oculto no apareces.
    Firestore:
-     players/{uid}  → ficha pública: nombre, puntos, medallas por rango y escalas (+ mejores tempos, copia en la nube)
-     names/{nombre} → reserva el nombre para que sea único
-   Usa del diario (index.html): DI, DI_RK, X.DI_CUR, diRank, diMedal, diName, diSave, escH, toast, R, DIT. */
+     saves/{uid}    → privado: nombre, modo oculto y copia del progreso
+     players/{uid}  → público: nombre, puntos y medallas (no existe si estás en modo oculto)
+     names/{clave}  → reserva el nombre para que sea único
+   Usa del diario lo que index.html expone en window.DIX. */
 import { firebaseConfig } from './firebase-config.js';
 
-// funciones y datos del diario (index.html)
 const X = window.DIX;
-const { DI_RK, diRank, diMedal, diName, diSave, escH, toast } = X;
+const { DI_RK, diRank, diMedal, diName, escH, toast } = X;
 
 const V = '10.12.2', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 const PTS = [1, 2, 4, 8, 16, 32, 64];            // Madera … Cromático
 const ok = firebaseConfig && firebaseConfig.apiKey && !/^PON_/.test(firebaseConfig.apiKey);
+const APPKEY = k => /^(campana|trumpetpro|ingroup-)/.test(k);
+const LS = { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, String(v)), del: k => localStorage.removeItem(k) };
 
-let fa, ff, auth, db, user = null, me = null, board = null, myPos = null, open = null, mode = 'alta', busy = false, msg = '', syncT = 0;
+let fa, ff, auth, db, user = null, prof = null, board = null, myPos = null, open = null;
+let busy = false, msg = '', mode = 'alta', gateState = null, signingUp = false, lastSnap = null, upT = 0, warnedBig = false;
 
-async function boot() {
-  if (!ok) return;
-  [fa, ff] = await Promise.all([import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
-  const { initializeApp } = await import(CDN + 'firebase-app.js');
-  const app = initializeApp(firebaseConfig);
-  auth = fa.getAuth(app); auth.languageCode = 'es';
-  db = ff.getFirestore(app);
-  fa.onAuthStateChanged(auth, async u => {
-    user = u; me = null;
-    if (u) { try { await pull(); } catch (e) { console.warn(e); } }
-    refresh(true);
-  });
+/* ---------- progreso: foto de lo que la app guarda en el móvil ---------- */
+function snapObj() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (APPKEY(k)) o[k] = localStorage.getItem(k); } return o; }
+const snapStr = () => { const o = snapObj(); return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); };
+function clearLocal() { Object.keys(snapObj()).forEach(k => LS.del(k)); ['ib_uid', 'ib_stamp', 'ib_synced', 'ib_prof'].forEach(LS.del); }
+function saveProf() { if (prof) LS.set('ib_prof', JSON.stringify(prof)); }
+function restore(data, t, uid) {
+  Object.keys(snapObj()).forEach(k => LS.del(k));
+  Object.entries(data || {}).forEach(([k, v]) => { if (APPKEY(k)) LS.set(k, v); });
+  LS.set('ib_uid', uid); LS.set('ib_stamp', t); LS.set('ib_synced', t); saveProf();
+  location.reload();
 }
 
-/* ---------- datos del jugador a partir del diario ---------- */
-function snapshot() {
-  const best = {}, scales = {}, counts = [0, 0, 0, 0, 0, 0, 0];
+/* ---------- ranking: puntos a partir de los rangos ---------- */
+function rankSnap() {
+  const scales = {}, counts = [0, 0, 0, 0, 0, 0, 0];
   let points = 0, top = -1, n = 0;
   for (const [id, b] of Object.entries(X.DI.best || {})) {
     if (!X.DI_CUR.includes(id) || !b || !Object.keys(b).length) continue;
-    best[id] = b;
-    const r = diRank(id);
-    if (r < 0) continue;
+    const r = diRank(id); if (r < 0) continue;
     scales[id] = r; counts[r]++; points += PTS[r]; n++; if (r > top) top = r;
   }
-  return { points, counts, top, n, scales, best };
+  return { points, counts, top, n, scales };
 }
-const pDoc = uid => ff.doc(db, 'players', uid);
+const sDoc = () => ff.doc(db, 'saves', user.uid), pDoc = () => ff.doc(db, 'players', user.uid);
 
-/* al entrar: junta lo de la nube con lo del móvil (se queda con el mejor tempo de cada variante) */
-async function pull() {
-  const s = await ff.getDoc(pDoc(user.uid));
-  if (!s.exists()) return;
-  me = s.data();
-  const cloud = me.best || {}; X.DI.best = X.DI.best || {}; let changed = false;
-  for (const [id, b] of Object.entries(cloud)) {
-    const loc = X.DI.best[id] = X.DI.best[id] || {};
-    for (const [p, t] of Object.entries(b)) if ((loc[p] || 0) < t) { loc[p] = t; changed = true; }
+async function pushRank() {
+  if (!user || !prof) return;
+  if (prof.hidden) { await ff.deleteDoc(pDoc()).catch(() => {}); return; }
+  await ff.setDoc(pDoc(), { name: prof.name, key: prof.key, ...rankSnap(), updated: ff.serverTimestamp() });
+}
+async function upload() {
+  if (!user || !prof || !db) return;
+  const data = snapObj(), size = JSON.stringify(data).length;
+  if (size > 900000) { if (!warnedBig) { warnedBig = true; toast('Tu progreso es demasiado grande para guardarlo en la nube'); } return; }
+  const t = +LS.get('ib_stamp') || Date.now();
+  await ff.setDoc(sDoc(), { name: prof.name, key: prof.key, hidden: !!prof.hidden, data, t, updated: ff.serverTimestamp() });
+  LS.set('ib_synced', t);
+  await pushRank();
+}
+function schedule(ms = 2500) { clearTimeout(upT); upT = setTimeout(() => upload().catch(e => console.warn('nube', e)), ms); }
+/* mira si ha cambiado algo en el móvil; si sí, lo sube */
+function check(now) {
+  if (!user || !prof || lastSnap == null) return;
+  const s = snapStr();
+  if (s !== lastSnap) { lastSnap = s; LS.set('ib_stamp', Date.now()); schedule(now ? 0 : 2500); }
+}
+setInterval(() => check(), 10000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') check(true); });
+/* lo llama el diario al confirmar una escala */
+function sync() { setTimeout(() => check(true), 50); }
+
+/* ---------- al entrar: decide qué progreso vale (el más reciente) ---------- */
+async function onUser(u) {
+  user = u;
+  if (!u) { prof = null; lastSnap = null; showGate('auth'); return; }
+  if (signingUp) return;
+  let s = null;
+  try { s = await ff.getDoc(ff.doc(db, 'saves', u.uid)); } catch (e) { console.warn(e); }
+  if (!s) {                                       // sin conexión
+    if (LS.get('ib_uid') === u.uid) { prof = JSON.parse(LS.get('ib_prof') || 'null'); start(); }
+    else showGate('offline');
+    return;
   }
-  if (changed) diSave();
-  await push();
+  const owner = LS.get('ib_uid');
+  if (s.exists()) {
+    const d = s.data();
+    prof = { name: d.name, key: d.key, hidden: !!d.hidden };
+    const localT = owner === u.uid ? (+LS.get('ib_stamp') || 0) : 0;
+    if ((d.t || 0) > localT) { showGate('loading'); restore(d.data, d.t || Date.now(), u.uid); return; }
+    start();
+    if (localT > (d.t || 0)) schedule(0);
+    return;
+  }
+  // cuenta sin copia en la nube (recién creada o de antes): el progreso de este móvil pasa a ser suyo
+  if (owner && owner !== u.uid) { clearLocal(); LS.set('ib_uid', u.uid); location.reload(); return; }
+  const p = await ff.getDoc(ff.doc(db, 'players', u.uid)).catch(() => null);
+  if (p && p.exists()) { prof = { name: p.data().name, key: p.data().key, hidden: false }; start(); schedule(0); }
+  else showGate('nombre');
 }
-async function push() {
-  if (!user || !me) return;
-  const d = { name: me.name, key: me.key, ...snapshot(), updated: ff.serverTimestamp() };
-  await ff.setDoc(pDoc(user.uid), d);
-  me = { ...me, ...d };
+function start() {
+  LS.set('ib_uid', user.uid); saveProf();
+  lastSnap = snapStr(); hideGate(); X.redraw();
+  if (board == null) loadBoard().then(() => X.redraw()).catch(() => {});
 }
-/* lo llama el diario cada vez que confirmas una escala */
-function sync() { if (!user || !me) return; clearTimeout(syncT); syncT = setTimeout(() => push().catch(e => console.warn(e)), 1200); }
 
 /* ---------- cuentas ---------- */
 const ERR = {
   'auth/email-already-in-use': 'Ya hay una cuenta con ese correo. Entra con ella.',
   'auth/invalid-email': 'Ese correo no es válido.',
+  'auth/missing-password': 'Escribe la contraseña.',
   'auth/weak-password': 'La contraseña necesita al menos 6 caracteres.',
   'auth/invalid-credential': 'Correo o contraseña incorrectos.',
   'auth/wrong-password': 'Correo o contraseña incorrectos.',
@@ -88,26 +129,31 @@ const nameKey = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').re
 async function claimName(name) {
   const key = nameKey(name);
   if (!nameOk(name) || key.length < 3) throw { code: 'name' };
+  const owner = LS.get('ib_uid');
+  if (owner && owner !== user.uid) clearLocal();          // datos de otra cuenta en este móvil: fuera
+  const t = Date.now(); LS.set('ib_stamp', t);
   await ff.runTransaction(db, async tx => {
     const nref = ff.doc(db, 'names', key), n = await tx.get(nref);
     if (n.exists() && n.data().uid !== user.uid) throw { code: 'taken' };
     if (!n.exists()) tx.set(nref, { uid: user.uid });
-    tx.set(pDoc(user.uid), { name, key, ...snapshot(), updated: ff.serverTimestamp() });
+    tx.set(sDoc(), { name, key, hidden: false, data: snapObj(), t, updated: ff.serverTimestamp() });
+    tx.set(pDoc(), { name, key, ...rankSnap(), updated: ff.serverTimestamp() });
   });
-  me = { name, key, ...snapshot() };
+  prof = { name, key, hidden: false }; LS.set('ib_synced', t);
 }
 
 async function act(kind, f) {
-  if (busy) return; busy = true; msg = ''; refresh();
+  if (busy) return; busy = true; msg = ''; paintAll();
   try {
     if (kind === 'alta') {
       const name = cleanName(f.name.value), email = f.email.value.trim(), pass = f.pass.value;
       if (!nameOk(name) || nameKey(name).length < 3) throw { code: 'name' };
       const pre = await ff.getDoc(ff.doc(db, 'names', nameKey(name)));
       if (pre.exists()) throw { code: 'taken' };
-      const c = await fa.createUserWithEmailAndPassword(auth, email, pass);
-      user = c.user; await claimName(name);
-      toast('¡Cuenta creada! Ya estás en el ranking');
+      signingUp = true;
+      try { const c = await fa.createUserWithEmailAndPassword(auth, email, pass); user = c.user; await claimName(name); }
+      finally { signingUp = false; }
+      start(); toast('¡Cuenta creada! Ya estás en el ranking');
     } else if (kind === 'entrar') {
       await fa.signInWithEmailAndPassword(auth, f.email.value.trim(), f.pass.value);
     } else if (kind === 'olvido') {
@@ -116,48 +162,66 @@ async function act(kind, f) {
       await fa.sendPasswordResetEmail(auth, email);
       msg = `Te hemos enviado un correo a ${email} para cambiar la contraseña. Mira también en spam.`;
     } else if (kind === 'nombre') {
-      await claimName(cleanName(f.name.value));
+      await claimName(cleanName(f.name.value)); start();
     }
   } catch (e) { msg = '⚠ ' + errTxt(e); console.warn(e); }
-  busy = false; refresh(true);
+  busy = false; paintAll();
+}
+async function logout() {
+  if (busy) return; busy = true; paintAll();
+  try { check(); await upload(); } catch (e) { console.warn(e); }
+  clearLocal(); await fa.signOut(auth); location.reload();
+}
+async function toggleHidden() {
+  if (!prof || busy) return; busy = true;
+  prof.hidden = !prof.hidden; saveProf();
+  try { await upload(); board = null; await loadBoard(); toast(prof.hidden ? 'Modo oculto: ya no apareces en el ranking' : 'Vuelves a aparecer en el ranking'); }
+  catch (e) { prof.hidden = !prof.hidden; saveProf(); toast('No se ha podido cambiar. Revisa la conexión.'); }
+  busy = false; X.redraw();
 }
 
-/* ---------- ranking ---------- */
-async function loadBoard() {
-  const q = ff.query(ff.collection(db, 'players'), ff.orderBy('points', 'desc'), ff.limit(50));
-  const s = await ff.getDocs(q);
-  board = s.docs.map(d => ({ uid: d.id, ...d.data() }));
-  myPos = null;
-  if (user && me) {
-    const i = board.findIndex(p => p.uid === user.uid);
-    if (i >= 0) myPos = i + 1;
-    else { const c = await ff.getCountFromServer(ff.query(ff.collection(db, 'players'), ff.where('points', '>', me.points || 0))); myPos = c.data().count + 1; }
-  }
+/* ---------- pantalla de entrada ---------- */
+let gate = null;
+function showGate(state) {
+  gateState = state;
+  if (!gate) { gate = document.createElement('div'); gate.id = 'ibGate'; document.body.appendChild(gate); bind(gate); }
+  document.documentElement.classList.add('ibLocked');
+  paintGate();
 }
-
-/* ---------- pintar ---------- */
-let host = null;
-function refresh(reload) {
-  if (!host || !document.body.contains(host)) return;
-  if (reload && db) { board = null; loadBoard().then(() => paint()).catch(e => { console.warn(e); board = []; paint(); }); }
-  paint();
-}
-const rkName = (txt, r) => `<b class="rkn rk-${r >= 0 ? DI_RK[r].k : 'none'}">${escH(txt)}</b>`;
-
+function hideGate() { gateState = null; if (gate) { gate.remove(); gate = null; } document.documentElement.classList.remove('ibLocked'); }
 function formHTML() {
-  if (user && !me) return `<form class="ibf" data-ib="nombre"><h3>Elige tu nombre de jugador</h3><p class="dinote">Es lo que verán los demás en el ranking. No se puede cambiar después.</p>
-    <label>Nombre<input name="name" maxlength="20" autocomplete="nickname" required></label><button class="ibgo"${busy ? ' disabled' : ''}>Guardar nombre</button></form>`;
+  if (gateState === 'nombre') return `<form class="ibform" data-ib="nombre"><p class="ibsub">Elige tu nombre de jugador: es como te verán en el ranking. No se puede cambiar después.</p>
+    <label>Nombre de jugador<input name="name" maxlength="20" autocomplete="nickname" required></label><button class="ibgo"${busy ? ' disabled' : ''}>${busy ? 'Un momento…' : 'Empezar'}</button></form>`;
   const t = mode === 'alta';
-  return `<div class="ibf"><div class="seg ibmode"><button data-ibm="alta" aria-pressed="${t}">Crear cuenta</button><button data-ibm="entrar" aria-pressed="${!t}">Entrar</button></div>
-  <form data-ib="${mode}">
+  return `<div class="seg ibmode"><button data-ibm="alta" aria-pressed="${t}">Crear cuenta</button><button data-ibm="entrar" aria-pressed="${!t}">Ya tengo cuenta</button></div>
+  <form class="ibform" data-ib="${mode}">
    ${t ? `<label>Nombre de jugador<input name="name" maxlength="20" autocomplete="nickname" placeholder="Así te verán en el ranking" required></label>` : ''}
    <label>Correo<input name="email" type="email" autocomplete="email" placeholder="tucorreo@gmail.com" required></label>
    <label>Contraseña<input name="pass" type="password" minlength="6" autocomplete="${t ? 'new-password' : 'current-password'}" placeholder="Mínimo 6 caracteres" required></label>
-   <button class="ibgo"${busy ? ' disabled' : ''}>${busy ? 'Un momento…' : t ? 'Crear cuenta y entrar al ranking' : 'Entrar'}</button>
+   <button class="ibgo"${busy ? ' disabled' : ''}>${busy ? 'Un momento…' : t ? 'Crear cuenta' : 'Entrar'}</button>
    ${t ? '' : '<button type="button" class="iblink" data-ibx="olvido">He olvidado la contraseña</button>'}
-  </form><p class="dinote">Tu correo solo sirve para entrar y recuperar la contraseña: nunca se muestra a nadie.</p></div>`;
+  </form>`;
+}
+function paintGate() {
+  if (!gate) return;
+  const body = gateState === 'loading' ? '<p class="ibsub">Cargando tu progreso…</p>'
+    : gateState === 'offline' ? `<p class="ibsub">Necesitas internet para entrar en tu cuenta la primera vez.</p><button class="ibgo" data-ibx="reintentar">Reintentar</button>`
+    : formHTML() + `<p class="ibnote">Tu progreso se guarda en tu cuenta y lo recuperas en cualquier móvil. Tu correo nunca se muestra a nadie.</p>`;
+  gate.innerHTML = `<div class="ibbox"><img src="logo.png" alt="" class="iblogo"><h1>In Brass</h1><p class="ibsub">Trompeta y afinación en grupo</p>${body}${msg ? `<p class="ibmsg">${escH(msg)}</p>` : ''}</div>`;
 }
 
+/* ---------- pestaña Ranking ---------- */
+async function loadBoard() {
+  const s = await ff.getDocs(ff.query(ff.collection(db, 'players'), ff.orderBy('points', 'desc'), ff.limit(50)));
+  board = s.docs.map(d => ({ uid: d.id, ...d.data() }));
+  myPos = null;
+  if (user && prof && !prof.hidden) {
+    const i = board.findIndex(p => p.uid === user.uid);
+    if (i >= 0) myPos = i + 1;
+    else { const c = await ff.getCountFromServer(ff.query(ff.collection(db, 'players'), ff.where('points', '>', rankSnap().points))); myPos = c.data().count + 1; }
+  }
+}
+const rkName = (txt, r) => `<b class="rkn rk-${r >= 0 ? DI_RK[r].k : 'none'}">${escH(txt)}</b>`;
 function rowHTML(p, i) {
   const top = typeof p.top === 'number' ? p.top : -1, mine = user && p.uid === user.uid, c = p.counts || [];
   const hi = DI_RK.map((r, k) => c[k] ? `${c[k]} ${r.n}` : '').filter(Boolean).reverse().slice(0, 2).join(' · ');
@@ -166,38 +230,61 @@ function rowHTML(p, i) {
   return `<li class="ibrow${mine ? ' me' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><button data-ibp="${p.uid}"><span class="ibpos">${i + 1}</span>${diMedal(top)}
    <span class="ibn">${rkName(p.name || '—', top)}<small>${p.n || 0} ${p.n === 1 ? 'escala' : 'escalas'}${hi ? ' · ' + hi : ''}</small></span><strong>${p.points || 0}<small> pts</small></strong></button>${det}</li>`;
 }
-
+let host = null;
 function paint() {
-  if (!host) return;
-  if (!ok) { host.innerHTML = `<h2 class="trof">Ranking</h2><p class="dinote">El ranking aún no está conectado: falta poner la configuración de Firebase en <b>firebase-config.js</b>.</p>`; return; }
-  if (!auth) { host.innerHTML = `<h2 class="trof">Ranking</h2><p class="dinote">Conectando…</p>`; return; }
-  const mineC = me ? snapshot() : null;
-  host.innerHTML = `<h2 class="trof">Ranking</h2><p class="trofs">Trompetistas de In Brass ordenados por puntos de sus escalas.</p>
+  if (!host || !document.body.contains(host)) return;
+  if (!ok) { host.innerHTML = `<h2 class="trof">Ranking</h2><p class="dinote">El ranking aún no está conectado.</p>`; return; }
+  if (!user || !prof) { host.innerHTML = `<h2 class="trof">Ranking</h2><p class="dinote">Conectando…</p>`; return; }
+  const m = rankSnap();
+  host.innerHTML = `<h2 class="trof">Ranking</h2><p class="trofs">Todos los trompetistas de In Brass, ordenados por los puntos de sus escalas.</p>
   <div class="ibpts">${DI_RK.map((r, k) => `<span>${diMedal(k)}<small>${PTS[k]}</small></span>`).join('')}</div>
-  ${user && me ? `<div class="ibme"><span class="ibpos">${myPos || '–'}</span>${diMedal(mineC.top, true)}<span class="ibn">${rkName(me.name, mineC.top)}<small>${mineC.n} escalas con rango · progreso guardado en la nube</small></span><strong>${mineC.points}<small> pts</small></strong></div>
-   <div class="ibacts"><button class="iblink" data-ibx="recargar">Actualizar</button><button class="iblink" data-ibx="salir">Cerrar sesión</button></div>` : formHTML()}
-  ${msg ? `<p class="ibmsg">${escH(msg)}</p>` : ''}
+  <div class="ibme"><span class="ibpos">${prof.hidden ? '–' : myPos || '…'}</span>${diMedal(m.top, true)}<span class="ibn">${rkName(prof.name, m.top)}<small>${prof.hidden ? 'Modo oculto: no apareces en el ranking' : `${m.n} escalas con rango`}</small></span><strong>${m.points}<small> pts</small></strong></div>
+  <div class="ibopts"><button class="ibsw" data-ibx="oculto" role="switch" aria-checked="${!!prof.hidden}"><span><b>Modo oculto</b><small>Juega sin aparecer en el ranking</small></span><i></i></button></div>
   <h2 class="sect">Top 50</h2>
   ${board == null ? '<p class="dinote">Cargando ranking…</p>' : board.length ? `<ol class="iblist">${board.map(rowHTML).join('')}</ol>` : '<p class="dinote">Aún no hay nadie. ¡Sé el primero!</p>'}
-  <p class="dinote">Los tempos los apunta cada jugador al confirmar sus escalas: es un ranking por honor.</p>`;
+  <p class="dinote">Los tempos los apunta cada jugador al confirmar sus escalas: es un ranking por honor.</p>
+  <div class="ibacct"><small>Sesión iniciada como <b>${escH(prof.name)}</b> · ${escH(user.email || '')}</small><button class="iblink" data-ibx="salir">Cerrar sesión</button></div>`;
 }
+function paintAll() { paintGate(); paint(); }
 
-function render(el) {
-  host = el;
-  el.onsubmit = e => { const f = e.target.closest('form[data-ib]'); if (!f) return; e.preventDefault(); act(f.dataset.ib, f); };
-  el.onclick = e => {
-    const m = e.target.closest('[data-ibm]'); if (m) { mode = m.dataset.ibm; msg = ''; paint(); return; }
+function bind(el) {
+  el.addEventListener('submit', e => { const f = e.target.closest('form[data-ib]'); if (!f) return; e.preventDefault(); act(f.dataset.ib, f); });
+  el.addEventListener('click', e => {
+    const m = e.target.closest('[data-ibm]'); if (m) { mode = m.dataset.ibm; msg = ''; paintAll(); return; }
     const x = e.target.closest('[data-ibx]');
     if (x) { const a = x.dataset.ibx;
-      if (a === 'salir') { fa.signOut(auth); msg = ''; }
-      else if (a === 'recargar') refresh(true);
+      if (a === 'salir') logout();
+      else if (a === 'oculto') toggleHidden();
       else if (a === 'olvido') act('olvido', x.closest('form'));
+      else if (a === 'reintentar') location.reload();
       return; }
     const p = e.target.closest('[data-ibp]'); if (p) { open = open === p.dataset.ibp ? null : p.dataset.ibp; paint(); }
-  };
-  if (board == null && db) refresh(true); else paint();
+  });
+}
+function render(el) {
+  if (host !== el) { host = el; bind(el); }
+  if (user && prof) loadBoard().then(paint).catch(e => { console.warn(e); if (board == null) board = []; paint(); });
+  paint();
+}
+
+/* ---------- arranque ---------- */
+async function boot() {
+  if (!ok) return;
+  if (!LS.get('ib_uid')) showGate('loading');        // primera vez: no se ve la app hasta entrar
+  try {
+    const [app, a, f] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
+    fa = a; ff = f;
+    const fapp = app.initializeApp(firebaseConfig);
+    auth = fa.getAuth(fapp); auth.languageCode = 'es';
+    db = ff.getFirestore(fapp);
+  } catch (e) {
+    console.warn('Firebase sin conexión', e);
+    if (!LS.get('ib_uid')) showGate('offline');      // ya habías entrado: la app funciona sin conexión
+    return;
+  }
+  fa.onAuthStateChanged(auth, u => onUser(u).catch(e => { console.warn(e); if (u && LS.get('ib_uid') === u.uid) start(); }));
 }
 
 window.IB = { render, sync };
-boot().catch(e => { console.warn('Firebase', e); });
+boot();
 X.redraw();
