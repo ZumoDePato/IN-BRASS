@@ -222,27 +222,54 @@ async function loadBoard() {
   }
 }
 const rkName = (txt, r) => `<b class="rkn rk-${r >= 0 ? DI_RK[r].k : 'none'}">${escH(txt)}</b>`;
+const ini = n => (n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const ava = (p, big) => { const r = typeof p.top === 'number' ? p.top : -1; return `<em class="med rk-${r >= 0 ? DI_RK[r].k : 'none'} ibava${big ? ' mbig' : ''}" aria-hidden="true"><i>${escH(ini(p.name))}</i></em>`; };
+const fmt = n => (n || 0).toLocaleString('es-ES');
+function detHTML(p) {
+  return `<div class="ibdet">${Object.entries(p.scales || {}).filter(([id]) => X.DI_CUR.includes(id)).sort((a, b) => b[1] - a[1])
+    .map(([id, r]) => `<span>${diMedal(r)}${rkName(diName(id), r)}</span>`).join('') || '<p class="dinote">Aún sin escalas con rango.</p>'}</div>`;
+}
 function rowHTML(p, i) {
   const top = typeof p.top === 'number' ? p.top : -1, mine = user && p.uid === user.uid, c = p.counts || [];
-  const hi = DI_RK.map((r, k) => c[k] ? `${c[k]} ${r.n}` : '').filter(Boolean).reverse().slice(0, 2).join(' · ');
-  const det = open === p.uid ? `<div class="ibdet">${Object.entries(p.scales || {}).filter(([id]) => X.DI_CUR.includes(id)).sort((a, b) => b[1] - a[1])
-    .map(([id, r]) => `<span>${diMedal(r)}${rkName(diName(id), r)}</span>`).join('') || '<p class="dinote">Aún sin escalas con rango.</p>'}</div>` : '';
-  return `<li class="ibrow${mine ? ' me' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><button data-ibp="${p.uid}"><span class="ibpos">${i + 1}</span>${diMedal(top)}
-   <span class="ibn">${rkName(p.name || '—', top)}<small>${p.n || 0} ${p.n === 1 ? 'escala' : 'escalas'}${hi ? ' · ' + hi : ''}</small></span><strong>${p.points || 0}<small> pts</small></strong></button>${det}</li>`;
+  const hi = DI_RK.map((r, k) => c[k] ? `${c[k]} ${r.n}` : '').filter(Boolean).reverse().slice(0, 1).join(' · ');
+  return `<li class="ibrow${mine ? ' me' : ''}"><button data-ibp="${p.uid}"><span class="ibpos">${i + 1}</span>${ava(p)}
+   <span class="ibn">${rkName(p.name || '—', top)}<small>${mine ? 'Tú · ' : ''}${p.n || 0} ${p.n === 1 ? 'escala' : 'escalas'}${hi ? ' · ' + hi : ''}</small></span><strong>${fmt(p.points)}</strong></button>${open === p.uid ? detHTML(p) : ''}</li>`;
+}
+/* podio: 2.º – 1.º – 3.º sobre un escenario con focos */
+function podiumHTML(b) {
+  const slot = (p, place) => {
+    if (!p) return `<div class="ibpl p${place} empty"><em class="med rk-none ibava${place === 1 ? ' mbig' : ''}"><i>?</i></em><b class="ibpn">—</b><small>&nbsp;</small><div class="ibped"><b>${place}</b></div></div>`;
+    const top = typeof p.top === 'number' ? p.top : -1;
+    return `<div class="ibpl p${place}${user && p.uid === user.uid ? ' me' : ''}"><button data-ibp="${p.uid}" aria-label="${escH(p.name)}, puesto ${place}, ${fmt(p.points)} puntos">
+     ${place === 1 ? `<svg class="ibcrown" viewBox="0 0 54 28" aria-hidden="true"><defs><linearGradient id="ibtg" x1="0" x2="1"><stop offset="0" stop-color="#a8781a"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b8861f"/></linearGradient></defs><path d="M3 16h26c4 0 8-4 12-10l2-3h2v22h-2l-2-3c-4-6-8-10-12-10H3z" fill="url(#ibtg)"/><rect x="11" y="9" width="3" height="6" rx="1" fill="url(#ibtg)"/><rect x="16" y="9" width="3" height="6" rx="1" fill="url(#ibtg)"/><rect x="21" y="9" width="3" height="6" rx="1" fill="url(#ibtg)"/><circle cx="3" cy="17" r="2.4" fill="url(#ibtg)"/></svg>` : ''}
+     ${ava(p, place === 1)}${rkName(p.name || '—', top).replace('class="rkn', 'class="ibpn rkn')}<small>${fmt(p.points)} pts</small></button><div class="ibped"><b>${place}</b></div></div>`;
+  };
+  return `<div class="ibstage"><span class="ibbeam" style="--r:-14deg"></span><span class="ibbeam" style="--r:14deg;animation-delay:-3s"></span><span class="ibbeam" style="--r:0deg"></span>
+   ${[[10, 18, 14, 0], [86, 14, 11, .6], [78, 36, 16, 1.1], [18, 44, 10, 1.5]].map(([x, y, f, d]) => `<span class="ibspk" aria-hidden="true" style="left:${x}%;top:${y}%;font-size:${f}px;animation-delay:${d}s">✦</span>`).join('')}
+   <div class="ibsth"><small>Ranking In Brass</small><h2>El podio</h2></div>
+   <div class="ibpod">${slot(b[1], 2)}${slot(b[0], 1)}${slot(b[2], 3)}</div></div>
+   ${open && b.slice(0, 3).some(p => p.uid === open) ? `<div class="ibpdet">${detHTML(b.find(p => p.uid === open))}</div>` : ''}`;
+}
+function meHTML(m) {
+  if (prof.hidden) return `<div class="ibme hid"><span class="ibpos">–</span>${diMedal(m.top, true)}<span class="ibn">${rkName(prof.name, m.top)}<small>Modo oculto: no apareces en el ranking</small></span><strong>${fmt(m.points)}<small> pts</small></strong></div>`;
+  const above = myPos > 1 && board && board[myPos - 2] && board[myPos - 2].uid !== user.uid ? board[myPos - 2] : null;
+  const gap = above ? Math.max(1, (above.points || 0) - m.points + 1) : 0;
+  const pct = above ? Math.max(4, Math.min(100, Math.round(m.points / ((above.points || 0) + 1) * 100))) : 100;
+  const tip = myPos === 1 ? '¡Vas primero! Defiende el puesto.' : above ? `Te faltan <b>${fmt(gap)} pts</b> para adelantar a <b>${escH(above.name)}</b>.` : 'Sube rangos en el diario para escalar puestos.';
+  return `<div class="ibme"><div class="ibmeh"><span class="ibpos">${myPos || '…'}</span>${diMedal(m.top, true)}<span class="ibn">${rkName(prof.name, m.top)}<small>Tú · ${m.n} ${m.n === 1 ? 'escala' : 'escalas'} con rango</small></span><strong>${fmt(m.points)}<small> pts</small></strong></div>
+   ${above ? `<div class="ibgap"><div class="bar"><i style="width:${pct}%"></i></div><b>${myPos - 1}.º</b></div>` : ''}<small class="ibtip">${tip}</small></div>`;
 }
 let host = null;
 function paint() {
   if (!host || !document.body.contains(host)) return;
   if (!ok) { host.innerHTML = `<h2 class="trof">Ranking</h2><p class="dinote">El ranking aún no está conectado.</p>`; return; }
   if (!user || !prof) { host.innerHTML = `<h2 class="trof">Ranking</h2><p class="dinote">Conectando…</p>`; return; }
-  const m = rankSnap();
-  host.innerHTML = `<h2 class="trof">Ranking</h2><p class="trofs">Todos los trompetistas de In Brass, ordenados por los puntos de sus escalas.</p>
-  <div class="ibpts">${DI_RK.map((r, k) => `<span>${diMedal(k)}<small>${PTS[k]}</small></span>`).join('')}</div>
-  <div class="ibme"><span class="ibpos">${prof.hidden ? '–' : myPos || '…'}</span>${diMedal(m.top, true)}<span class="ibn">${rkName(prof.name, m.top)}<small>${prof.hidden ? 'Modo oculto: no apareces en el ranking' : `${m.n} escalas con rango`}</small></span><strong>${m.points}<small> pts</small></strong></div>
+  const m = rankSnap(), b = board || [];
+  host.innerHTML = `${board == null ? '<div class="ibstage"><div class="ibsth"><small>Ranking In Brass</small><h2>El podio</h2></div><p class="dinote" style="position:relative;text-align:center">Cargando…</p></div>' : podiumHTML(b)}
+  ${meHTML(m)}
+  ${b.length > 3 ? `<h2 class="sect">Clasificación</h2><ol class="iblist" start="4">${b.slice(3).map((p, i) => rowHTML(p, i + 3)).join('')}</ol>` : board && !b.length ? '<p class="dinote">Aún no hay nadie. ¡Sé el primero!</p>' : ''}
+  <details class="rkhelp ibhow"><summary>Cómo se puntúa</summary><div class="ibpts">${DI_RK.map((r, k) => `<span>${diMedal(k)}<small>${PTS[k]}</small></span>`).join('')}</div><p class="dinote">Cada escala suma los puntos de su rango. Los tempos los apunta cada jugador al confirmar sus escalas: es un ranking por honor.</p></details>
   <div class="ibopts"><button class="ibsw" data-ibx="oculto" role="switch" aria-checked="${!!prof.hidden}"><span><b>Modo oculto</b><small>Juega sin aparecer en el ranking</small></span><i></i></button></div>
-  <h2 class="sect">Top 50</h2>
-  ${board == null ? '<p class="dinote">Cargando ranking…</p>' : board.length ? `<ol class="iblist">${board.map(rowHTML).join('')}</ol>` : '<p class="dinote">Aún no hay nadie. ¡Sé el primero!</p>'}
-  <p class="dinote">Los tempos los apunta cada jugador al confirmar sus escalas: es un ranking por honor.</p>
   <div class="ibacct"><small>Sesión iniciada como <b>${escH(prof.name)}</b> · ${escH(user.email || '')}</small><button class="iblink" data-ibx="salir">Cerrar sesión</button></div>`;
 }
 function paintAll() { paintGate(); paint(); }
