@@ -462,6 +462,22 @@ body.igModal .tabbar{display:none}
 .dirnd{margin-top:18px}
 .dinote{color:var(--soft);font-size:13.5px;margin:16px 0 0;line-height:1.4}
 .distat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.distat div{background:var(--chip);border-radius:16px;padding:12px}.distat b{display:block;font-size:22px;font-weight:800}.distat small{display:block;color:var(--soft);font-size:12px;line-height:1.25}
+/* ===== ranking (cuentas Firebase) ===== */
+.ibpts{display:flex;justify-content:space-between;margin-top:14px;padding:10px 12px;border-radius:16px;background:var(--chip)}.ibpts span{display:grid;justify-items:center;gap:3px}.ibpts small{font-size:11px;font-weight:800;color:var(--soft)}.ibpts .med{width:24px;height:24px}.ibpts .med i{font-size:7px}
+.ibf{margin-top:14px;padding:16px;border-radius:22px;background:var(--chip)}.ibf h3{margin:0 0 4px;font-size:18px}.ibf form{display:grid;gap:12px;margin-top:12px}
+.ibf label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--soft)}.ibf input{min-height:48px;border-radius:14px;border:0;padding:0 14px;background:var(--bg);color:var(--ink);font:600 16px inherit;font-family:inherit;box-shadow:inset 0 0 0 1px var(--line)}.ibf input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.ibgo{min-height:52px;border-radius:16px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:15.5px}.ibgo[disabled]{opacity:.6}
+.iblink{min-height:40px;font-size:14px;font-weight:700;color:var(--acc);background:none}
+.ibmsg{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--chip);font-size:14px;line-height:1.4}
+.ibme{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px;border-radius:22px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 16%,var(--chip)),var(--chip));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 45%,transparent)}
+.ibacts{display:flex;justify-content:space-between;margin-top:4px}
+.ibpos{min-width:30px;text-align:center;font-weight:800;font-size:17px;color:var(--soft);font-variant-numeric:tabular-nums}.ibme .ibpos{color:var(--ink);font-size:20px}
+.ibn{flex:1;min-width:0}.ibn .rkn{font-size:16.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ibn small{display:block;font-size:12px;color:var(--soft)}
+.ibme strong,.ibrow strong{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.ibme strong small,.ibrow strong small{font-size:11px;color:var(--soft)}
+.iblist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.ibrow{border-radius:18px;background:var(--chip);overflow:hidden}.ibrow>button{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left}
+.ibrow.me{box-shadow:inset 0 0 0 1.5px var(--acc)}.ibrow.p1 .ibpos{color:#e2b13c}.ibrow.p2 .ibpos{color:#b9bec6}.ibrow.p3 .ibpos{color:#c9813f}.ibrow.p1 .ibpos,.ibrow.p2 .ibpos,.ibrow.p3 .ibpos{font-size:20px}
+.ibdet{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}.ibdet>span{display:flex;align-items:center;gap:6px;padding:5px 9px 5px 5px;border-radius:12px;background:var(--bg);font-size:13px}.ibdet .med{width:22px;height:22px}.ibdet .med i{font-size:6.5px}
+.ditab button{padding:0 6px}
 /* ===== rangos (rediseño Claude Design) ===== */
 .dirow.dmin{padding:0}.dopen{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;border-radius:inherit}.dopen>span{flex:1;min-width:0}.dopen b{display:block;font-size:16px}.dopen small{display:block;color:var(--soft);font-size:12.5px}.dopen svg{width:20px;height:20px;color:var(--soft);flex:none}
 .dirow.open{padding:16px;border-radius:22px}.dirow.will{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 55%,transparent),0 0 40px -18px var(--acc)}
@@ -2532,17 +2548,20 @@ function diCfgAct(a,v){const c=DI.cfg;
   if(!nb.length)return toast('No hay escalas con estos ajustes');DI.blocks[b]=nb;L.nw=nb.slice();for(const id of Object.keys(L.res))if(!L.rf.includes(id)&&!nb.includes(id)&&!L.res[id].done)delete L.res[id];
   diSave();DIT.tab='hoy';toast('Bloque actualizado');R.dia();return}
  diSave();R.dia()}
+/* lo que usa cuenta.js (ranking) */
+window.DIX={get DI(){return DI},DI_RK,get DI_CUR(){return DI_CUR},diRank,diMedal,diName,diSave,escH,toast,redraw:()=>{if(view==='dia'&&DIT.tab==='rank')R.dia()}};
 R.dia=()=>{const el=$('#dia');const L=diToday();
  if(DIT.play){const p=DIT.play;DIT.play=null;const t=st.tempoG||st.tempos['esc:'+(st.vars.esc||'corcheas')];const r=L.res[p];if(r&&t&&!r.done)r.bpm=t;diSave()}
  const all=[...L.nw,...L.rf],n=all.filter(id=>L.res[id]&&L.res[id].done).length;
  el.innerHTML=`<div class="hero"><h1>Diario de escalas</h1><p>Cada día, 4 escalas nuevas y 4 de refresco. Elige cómo la haces, confírmala y sube su rango: de madera a cromático.</p></div>
- <div class="seg ditab"><button data-t="hoy" aria-pressed="${DIT.tab==='hoy'}">Hoy</button><button data-t="his" aria-pressed="${DIT.tab==='his'}">Inventario</button><button data-t="cfg" aria-pressed="${DIT.tab==='cfg'}">Ajustes</button></div>
+ <div class="seg ditab"><button data-t="hoy" aria-pressed="${DIT.tab==='hoy'}">Hoy</button><button data-t="his" aria-pressed="${DIT.tab==='his'}">Inventario</button><button data-t="rank" aria-pressed="${DIT.tab==='rank'}">Ranking</button><button data-t="cfg" aria-pressed="${DIT.tab==='cfg'}">Ajustes</button></div>
  ${DIT.tab==='hoy'?`<div class="today dihead"><span class="ring" style="--p:${Math.round(n/all.length*100)}"><b>${n}/${all.length}</b></span><span><small>Hoy te toca</small><b>Bloque ${L.b+1} · día ${L.k}/3</b><em>${L.k===3?'Último día con estas escalas: llévalas a tu mejor tempo':L.k===1?'Escalas nuevas: empieza lento y limpio':'Repite y sube el tempo si salen bien'}</em></span></div>
  ${diFranja('nw','Escalas nuevas','10–15 min · las mismas 3 días: perfecciónalas y sube el tempo',L.nw,L)}
  ${L.rf.length?diFranja('rf','Refresco','5 min · escalas de bloques anteriores',L.rf,L):`<p class="dinote">En el primer bloque no hay refresco: céntrate en las 4 nuevas.</p>`}
  <button class="mk wide dirnd" data-act="sorpresa">Escala al azar</button>
- <p class="dinote">Toca ▶ para abrir la escala con partitura y metrónomo al tempo marcado. Al volver, se guarda el tempo al que la dejaste. Con ↻ cambias una escala nueva por otra de otro tipo (de las que tengas elegidas en Ajustes) y se suma a tu colección.</p>`:DIT.tab==='cfg'?diCfgHTML():diHis()}`;
- el.onclick=e=>{const tb=e.target.closest('.ditab button[data-t]');if(tb){DIT.tab=tb.dataset.t;R.dia();return}
+ <p class="dinote">Toca ▶ para abrir la escala con partitura y metrónomo al tempo marcado. Al volver, se guarda el tempo al que la dejaste. Con ↻ cambias una escala nueva por otra de otro tipo (de las que tengas elegidas en Ajustes) y se suma a tu colección.</p>`:DIT.tab==='cfg'?diCfgHTML():DIT.tab==='rank'?'<div id="ibRank" class="ibr"></div>':diHis()}`;
+ if(DIT.tab==='rank'){const rk=$('#ibRank');window.IB?IB.render(rk):rk.innerHTML='<h2 class="trof">Ranking</h2><p class="dinote">Cargando…</p>'}
+ el.onclick=e=>{if(e.target.closest('#ibRank'))return;const tb=e.target.closest('.ditab button[data-t]');if(tb){DIT.tab=tb.dataset.t;R.dia();return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(['tipo','tipos','key','keys','orden','rehacer'].includes(a)){diCfgAct(a,b.dataset.v);return}
   if(a==='invf'){DIT.f=b.dataset.v;const y=window.scrollY;R.dia();window.scrollTo(0,y);return}
@@ -2558,7 +2577,7 @@ R.dia=()=>{const el=$('#dia');const L=diToday();
   if(a==='m')r.bpm=Math.max(30,r.bpm-DI_STEP);else if(a==='p')r.bpm=Math.min(240,r.bpm+DI_STEP);else if(a==='sug')r.bpm=+b.dataset.v;
   else if(a==='pat'){r.pat=b.dataset.v;const bb=diBest(id)[r.pat];if(bb)r.bpm=bb}
   else if(a==='r'){r.r=r.r===b.dataset.v?null:b.dataset.v;if(r.done&&r.r==='mal')toast('Valorada mal: no cuenta para el rango')}
-  else if(a==='done'){r.done=!r.done;if(r.done){DIT.open=undefined;buzz&&buzz(8);if(r.r!=='mal'){const before=diRank(id),bb=DI.best[id]=DI.best[id]||{};bb[r.pat]=Math.max(bb[r.pat]||0,r.bpm);diSave();diRankUp(id,before)}else toast('Valorada mal: se guarda el día, pero no cuenta para el rango')}}
+  else if(a==='done'){r.done=!r.done;if(r.done){DIT.open=undefined;buzz&&buzz(8);if(r.r!=='mal'){const before=diRank(id),bb=DI.best[id]=DI.best[id]||{};bb[r.pat]=Math.max(bb[r.pat]||0,r.bpm);diSave();diRankUp(id,before);window.IB&&IB.sync()}else toast('Valorada mal: se guarda el día, pero no cuenta para el rango')}}
   diSave();const y=window.scrollY;R.dia();window.scrollTo(0,y)}};
 /* tarjeta de Inicio */
 function paintDia(){const el=$('#diaCard');if(!el)return;const L=diToday(),all=[...L.nw,...L.rf],n=all.filter(id=>L.res[id]&&L.res[id].done).length;
@@ -2842,4 +2861,5 @@ window.miniGo=()=>{const src=document.querySelector('#v .tool');mForce=true;mini
  src.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')',opacity:.2}],{duration:420,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).onfinish=go};
 })();
 </script>
+<script type="module" src="cuenta.js"></script>
 </body></html>
