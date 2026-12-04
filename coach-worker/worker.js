@@ -1,4 +1,4 @@
-// Servidor del Coach de Brasso (Cloudflare Worker) — GRATIS con Workers AI.
+// Servidor del Coach de In Brass (Cloudflare Worker) — GRATIS con Workers AI.
 //
 // Proveedor de IA, por orden de preferencia:
 //   1. Workers AI de Cloudflare (gratis cada día): añade un binding "Workers AI" con el nombre AI.
@@ -38,9 +38,18 @@ export default {
     try {
       let text = '';
       if (env.AI) {
-        const r = await env.AI.run(env.AI_MODEL || '@cf/google/gemma-4-26b-a4b-it', { messages: msgs, max_tokens: 1200 });
-        text = typeof r === 'string' ? r : (r.response ?? r.choices?.[0]?.message?.content ?? '');
-        if (typeof text !== 'string') text = JSON.stringify(text);
+        // si un modelo falla (p. ej. lo retiran del catálogo), prueba el siguiente
+        const models = [env.AI_MODEL, '@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'].filter(Boolean);
+        let lastErr = null;
+        for (const md of models) {
+          try {
+            const r = await env.AI.run(md, { messages: msgs, max_tokens: 1200 });
+            text = typeof r === 'string' ? r : (r.response ?? r.choices?.[0]?.message?.content ?? '');
+            if (typeof text !== 'string') text = JSON.stringify(text);
+            lastErr = null; break;
+          } catch (e) { lastErr = e; if (/limit|quota|neuron|429|exceed/i.test(String(e && e.message || e))) throw e; }
+        }
+        if (lastErr) throw lastErr;
       } else if (env.GEMINI_API_KEY) {
         const model = env.GEMINI_MODEL || 'gemini-flash-latest';
         const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {

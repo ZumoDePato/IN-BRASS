@@ -1,3 +1,7 @@
+YA ESTÁ MONTADO: https://inbrass-coach.itsrubencete002006.workers.dev (cuenta de Cloudflare de Rubén, Worker "inbrass-coach",
+binding AI = Workers AI, ALLOWED_ORIGIN = https://zumodepato.github.io). La app lo usa por defecto.
+El código desplegado es el de worker.js (en el panel se pegó una versión compacta equivalente, solo con Workers AI).
+
 SERVIDOR DEL COACH — GRATIS (para usar la IA fuera de claude.ai)
 
 Usa la IA incluida en el plan gratuito de Cloudflare (Workers AI). No hace falta tarjeta ni clave de otra empresa.
