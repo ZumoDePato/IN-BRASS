@@ -129,9 +129,21 @@ async function onUser(u) {
   if (p && p.exists()) { prof = { name: p.data().name, key: p.data().key, hidden: false }; start(); schedule(0); }
   else showGate('nombre');
 }
+/* reloj de la nube: escribe la ficha con serverTimestamp y la lee del servidor, para que el cambio de día no dependa de la hora del móvil */
+let clockAt = 0;
+async function syncClock() {
+  if (!user || !prof || prof.hidden || !db || Date.now() - clockAt < 600000) return;
+  clockAt = Date.now();
+  try {
+    await pushRank();
+    const s = await ff.getDocFromServer(pDoc()), u = s.exists() && s.data().updated, ms = u && u.toMillis && u.toMillis();
+    if (ms) { const T = window.IBT; if (T) { T.off = ms - Date.now(); T.ok = true; LS.set('ib_off', T.off); T.onSync && T.onSync(); } }
+  } catch (e) { clockAt = 0; console.warn('reloj', e); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncClock(); });
 function start() {
   LS.set('ib_uid', user.uid); saveProf();
-  lastSnap = snapStr(); hideGate(); X.redraw();
+  lastSnap = snapStr(); hideGate(); X.redraw(); setTimeout(syncClock, 800);
   if (board == null) loadBoard().then(() => X.redraw()).catch(() => {});
 }
 

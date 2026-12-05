@@ -319,6 +319,8 @@ body.hasTabs main.view{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .excoach{width:100%;text-align:left;background:var(--accSoft);border-radius:16px;padding:14px 16px}.excoach small{color:var(--acc);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}.excoach p{margin:6px 0 0;line-height:1.5;font-size:15px}
 .glc{border:1px solid var(--line);background:var(--chip);border-radius:20px;padding:14px 16px;margin:0 0 16px;display:grid;gap:8px}.glh{display:flex;align-items:center;gap:12px}.glh small{display:block;color:var(--soft);font-size:12px}.glh b{font-size:20px}
 .glp{margin:0;font-size:14px;color:var(--soft)}.glp b{color:var(--ink)}.glb{min-height:46px;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:800}.glb:disabled{opacity:.45}.gls{color:var(--soft);font-size:12px}
+.dinx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--chip);margin:12px 0}.dinx small{display:block;color:var(--soft);font-size:12px;font-weight:700}.dinx b{display:block;font:800 28px/1.15 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}.dinx em{display:block;font-style:normal;font-size:13px;color:var(--soft);margin-top:2px}.dinx i{font-style:normal;font-size:11px;font-weight:800;color:var(--soft);padding:4px 9px;border-radius:99px;background:var(--chip2);white-space:nowrap}.dinx i.on{color:#1faa6b}
+.dpick{display:grid;gap:10px;margin-top:12px}
 /* ===== Escritorio: barra lateral y contenido centrado (pantallas anchas) ===== */
 @media(min-width:1000px){
 :root{--rail:232px}
@@ -2513,10 +2515,14 @@ DI.cfg=Object.assign({tipos:DI_TIPOS.slice(),keys:[0,1,2,3,4,5,6,7,8,9,10,11],or
 const diPool=()=>DI_CUR.filter(id=>{const [t,k]=id.split(':');return DI.cfg.tipos.includes(t)&&DI.cfg.keys.includes(+k)});
 const diShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const diSave=()=>{try{localStorage.setItem('campana_diario',JSON.stringify(DI))}catch(e){}};
+window.IBT=window.IBT||{off:(()=>{try{return +localStorage.getItem('ib_off')||0}catch(e){return 0}})(),ok:false};
+const diNow=()=>new Date(Date.now()+IBT.off);
 const diYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const diFecha=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})};
 const diName=id=>{const [sc,k]=id.split(':');try{return cap(makeCtx(+k,sc,st.range).keyName)}catch(e){return KEY_N[+k]+' '+(SCALES[sc]?SCALES[sc].n:sc)}};
 const diDone=L=>Object.values(L.res||{}).some(r=>r.done);
+/* el día avanza el plan solo si has hecho alguna escala del plan (no solo las libres) */
+const diPlanDone=L=>[...(L.nw||[]),...(L.rf||[])].some(id=>L.res&&L.res[id]&&L.res[id].done);
 /* historial de una escala: un punto por día practicado en que se marcó como hecha */
 const diHist=(id,before)=>DI.days.filter(L=>L.res&&L.res[id]&&L.res[id].done&&(before==null||L.i<before)).map(L=>({d:L.d,i:L.i,bpm:L.res[id].bpm,r:L.res[id].r}));
 /* nuevas variadas: va alternando entre los tipos de escala elegidos (no solo mayores).
@@ -2549,6 +2555,8 @@ const diPS=p=>p==='n'?'Normal':p.slice(1)+'.ªs';
 const diRkName=(id,i)=>`<b class="rkn rk-${i>=0?DI_RK[i].k:'none'}" data-t="${escH(diName(id))}">${escH(diName(id))}</b>`;
 /* migra lo ya tocado en el diario (antes no había variante: cuenta como escala normal) */
 if(!DI.best){DI.best={};DI.days.forEach(L=>Object.entries(L.res||{}).forEach(([id,r])=>{if(r.done&&r.r!=='mal'){const p=r.pat||'n',b=DI.best[id]=DI.best[id]||{};b[p]=Math.max(b[p]||0,r.bpm)}}))}
+/* reinicio general de rangos (v2): todo a 0 una sola vez */
+if((DI.rkv||0)<2){DI.best={};delete DI.glv;delete DI.exam;DI.rkv=2;diSave()}
 function diRankUp(id,before){const a=diRank(id);if(a<=before)return;const r=DI_RK[a],nx=DI_RK[a+1];buzz&&buzz([20,40,60]);
  const o=document.createElement('div');o.className='rkup rk-'+r.k;o.style.setProperty('--tint',DI_TINT[r.k]);
  o.innerHTML=`<span class="rkrays" aria-hidden="true"></span><span class="rkglow" aria-hidden="true"></span>${[[16,23,18,0],[78,27,13,.5],[24,46,11,1],[74,48,20,.3],[49,18,10,1.3]].map(([x,y,f,d])=>`<span class="rkst" aria-hidden="true" style="left:${x}%;top:${y}%;font-size:${f}px;animation-delay:${d}s">✦</span>`).join('')}
@@ -2573,9 +2581,9 @@ function diReview(n,skip){/* sin escalas nuevas: las que llevan más tiempo sin 
  let pool=DI.intro.filter(id=>P.includes(id)&&!ex.has(id));if(pool.length<n)pool=DI.intro.filter(id=>!(skip||[]).includes(id));
  return pool.sort((a,b)=>sc(b)-sc(a)).slice(0,n)}
 function diNewBlock(){const out=diFresh(4);DI.intro.push(...out);if(out.length<4)out.push(...diReview(4-out.length,out));return out}
-function diToday(){const t=diYmd(new Date());let L=DI.days[DI.days.length-1];
+function diToday(){const t=diYmd(diNow());let L=DI.days[DI.days.length-1];
  if(L&&L.d===t)return L;
- if(L&&!diDone(L)){L.d=t;diSave();return L}/* el día anterior no se practicó: el plan no avanza */
+ if(L&&!diPlanDone(L)){L.d=t;diSave();return L}/* el día anterior no se practicó: el plan no avanza */
  const i=DI.days.length,b=Math.floor(i/3),k=i%3+1;
  while(DI.blocks.length<=b)DI.blocks.push(diNewBlock());
  const n=Math.min(b,3),rf=b?DI.blocks[b-1-((k-1)%n)]:[];
@@ -2589,7 +2597,8 @@ const diLeft=f=>Math.max(0,f.run?f.left-(Date.now()-f.t)/1000:f.left);
 setInterval(()=>{for(const k of['nw','rf']){const f=DIT[k];if(!f.run)continue;const l=diLeft(f);
   if(k==='nw'&&!f.w10&&l<=300){f.w10=1;if(!$('#dia').hidden)toast('Llevas 10 minutos: si ya salen, puedes pasar al refresco')}
   if(l<=0){f.run=false;f.left=0;buzz&&buzz(40);toast(k==='nw'?'Tiempo de escalas nuevas cumplido':'Refresco terminado')}
-  const el=document.querySelector(`#dia [data-tm="${k}"]`);if(el)el.textContent=mmss(Math.ceil(l))}},500);
+  const el=document.querySelector(`#dia [data-tm="${k}"]`);if(el)el.textContent=mmss(Math.ceil(l))}
+ const nx=document.querySelector('#dia [data-nx]');if(nx){const ms=diTL();nx.textContent=diHMS(ms);if(ms<1500&&!DIT.rl){DIT.rl=1;setTimeout(()=>{DIT.rl=0;if(view==='dia'&&DIT.tab==='hoy')R.dia()},1700)}}},500);
 
 function diTimer(k){const f=DIT[k];return `<div class="ditimer"><b data-tm="${k}">${mmss(Math.ceil(diLeft(f)))}</b><button data-act="tgl" data-f="${k}">${f.run?'Pausa':diLeft(f)<f.len?'Seguir':'Empezar'}</button><button class="rs" data-act="rst" data-f="${k}" aria-label="Reiniciar">↺</button></div>`}
 const diFirstOpen=L=>[...L.nw,...L.rf].find(id=>!(L.res[id]&&L.res[id].done));
@@ -2600,7 +2609,7 @@ function diRowHTML(id,L){const r=diRow(id,L),l=diLast(id,L),sug=l&&l.r==='bien'&
  const pos=Math.max(0,Math.min(100,(r.bpm-60)/90*100));
  return `<div class="dirow open${r.done?' ok':''}${will?' will':''}" data-id="${id}">
  <div class="dtop">${diMedal(ri,true)}<span>${diRkName(id,ri)}<small>${ri>=0?DI_RK[ri].n:'Sin rango'}${best?` · tu mejor: ${DI_PATN[best[0]]} a ${best[1]}`:' · primera vez'}</small></span>
- ${L.nw.includes(id)&&!r.done?`<button class="dswap" data-act="swap" aria-label="Cambiar por otra">↻</button>`:''}<button class="dplay" data-act="play" aria-label="Tocar con partitura"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button></div>
+ ${L.nw.includes(id)&&!r.done?`<button class="dswap" data-act="swap" aria-label="Cambiar por otra">↻</button>`:''}${(L.free||[]).includes(id)&&!r.done?`<button class="dswap" data-act="frm" aria-label="Quitar">✕</button>`:''}<button class="dplay" data-act="play" aria-label="Tocar con partitura"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button></div>
  ${g?`<div class="dgoal">${diMedal(gi)}<span>Objetivo <b class="rkn rk-${g.rk.k}">${g.rk.n}</b>: ${DI_PATN[g.p]} a ♩ ${g.t}</span></div>`:`<div class="dgoal"><span>Rango máximo: ya dominas esta escala.</span></div>`}
  <small class="dstep">1 · Cómo la haces</small>
  <div class="dpat" role="group" aria-label="Cómo la haces">${DI_PAT.map(([k,n])=>`<button data-act="pat" data-v="${k}" aria-pressed="${r.pat===k}"${g&&g.p===k?' class="goal"':''}>${n}</button>`).join('')}</div>
@@ -2610,6 +2619,18 @@ function diRowHTML(id,L){const r=diRow(id,L),l=diLast(id,L),sug=l&&l.r==='bien'&
  <small class="dstep">3 · ¿Cómo ha salido?</small>
  <div class="drate">${Object.entries(DI_RATE).map(([k,n])=>`<button data-act="r" data-v="${k}" class="r-${k}" aria-pressed="${r.r===k}">${n}</button>`).join('')}</div>
  <button class="dchk${will?' up':''}" data-act="done" aria-pressed="${r.done}">${r.done?'✓ Hecha':will?`Examen para subir a ${g.rk.n} ${diMedal(gi)}`:`Confirmar: ${DI_PATN[r.pat]} a ♩ ${r.bpm}`}</button></div>`}
+const diTL=()=>{const n=diNow(),nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);return Math.max(0,nx-n)};
+const diHMS=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+function diNxHTML(L){const src=`<i class="${IBT.ok?'on':''}">${IBT.ok?'Hora de la nube':'Hora del móvil'}</i>`;
+ if(!diPlanDone(L))return `<div class="dinx"><span><small>Escalas de mañana</small><b>Bloqueadas</b><em>Confirma alguna escala de hoy para desbloquearlas.</em></span>${src}</div>`;
+ const i=L.i+1,k=i%3+1,B=DI.blocks[Math.floor(i/3)];
+ return `<div class="dinx"><span><small>Escalas de mañana · día ${k}/3 · en</small><b data-nx>${diHMS(diTL())}</b><em>${B?escH(B.map(diName).join(' · ')):'Empiezas un bloque nuevo con 4 escalas nuevas.'}</em></span>${src}</div>`}
+const diKeysOf=t=>DI_CUR.filter(id=>id.split(':')[0]===t).map(id=>+id.split(':')[1]).sort((a,b)=>a-b);
+function diFreeHTML(L){const f=DIT.pick=DIT.pick||{t:DI_TIPOS[0],k:0};if(!diKeysOf(f.t).includes(f.k))f.k=diKeysOf(f.t)[0];
+ return `<section class="difr"><div class="dfh"><span><small>Libre</small><b>Tu escala</b><em>Trabaja la que quieras hoy: cualquier tipo y tonalidad</em></span></div>${(L.free||[]).map(id=>diRowHTML(id,L)).join('')}
+ <div class="dpick"><div class="dicfg">${DI_TIPOS.map(t=>`<button class="chip" data-act="pkt" data-v="${t}" aria-pressed="${f.t===t}">${escH(cap(SCALES[t].n))}</button>`).join('')}</div>
+ <div class="dicfg">${diKeysOf(f.t).map(k=>`<button class="chip" data-act="pkk" data-v="${k}" aria-pressed="${f.k===k}">${KEY_N[k]}</button>`).join('')}</div>
+ <button class="mk wide" data-act="pkadd">Añadir ${escH(diName(f.t+':'+f.k))}</button></div></section>`}
 function diFranja(k,t,sub,ids,L){const n=ids.filter(id=>L.res[id]&&L.res[id].done).length;
  return `<section class="difr"><div class="dfh"><span><small>Franja ${k==='nw'?1:2} · ${n}/${ids.length}</small><b>${t}</b><em>${sub}</em></span>${diTimer(k)}</div>${ids.map(id=>diRowHTML(id,L)).join('')}</section>`}
 function diSpark(h){if(h.length<2)return '';const W=110,H=30,v=h.map(x=>x.bpm),lo=Math.min(...v),hi=Math.max(...v),sp=hi-lo||1;
@@ -2674,7 +2695,7 @@ function diCfgAct(a,v){const c=DI.cfg;
    Se graba la escala y se analiza en el móvil (notas, afinación y ritmo). 5 intentos al día.
    scale  → hay que aprobarlo para subir el rango de esa escala
    global → sube el nivel global del jugador (hace falta tener puntos suficientes) */
-const EX_MAX=999,EX_PASS=70 /* 999 = sin límite (pruebas); poner 5 para el límite diario */,GL_PTS=[5,20,50,100,200,400,800];
+const EX_MAX=999,EX_PASS=90 /* 999 = sin límite (pruebas); poner 5 para el límite diario */,GL_PTS=[5,20,50,100,200,400,800];
 const exInit=()=>{if(!DI.exam)DI.exam={d:'',n:0,log:[]};const t=diYmd(new Date());if(DI.exam.d!==t){DI.exam.d=t;DI.exam.n=0}return DI.exam};
 const exLeft=()=>Math.max(0,EX_MAX-exInit().n);
 const diPoints=()=>DI_CUR.reduce((a,id)=>{const r=diRank(id);return a+(r>=0?[1,2,4,8,16,32,64][r]:0)},0);
@@ -2783,8 +2804,10 @@ R.dia=()=>{const el=$('#dia');const L=diToday();
  el.innerHTML=`<div class="hero"><h1>Diario de escalas</h1><p>Cada día, 4 escalas nuevas y 4 de refresco. Elige cómo la haces, confírmala y sube su rango: de madera a cromático.</p></div>
  <div class="seg ditab"><button data-t="hoy" aria-pressed="${DIT.tab==='hoy'}">Hoy</button><button data-t="his" aria-pressed="${DIT.tab==='his'}">Inventario</button><button data-t="rank" aria-pressed="${DIT.tab==='rank'}">Ranking</button><button data-t="cfg" aria-pressed="${DIT.tab==='cfg'}">Ajustes</button></div>
  ${DIT.tab==='hoy'?`<div class="today dihead"><span class="ring" style="--p:${Math.round(n/all.length*100)}"><b>${n}/${all.length}</b></span><span><small>Hoy te toca</small><b>Bloque ${L.b+1} · día ${L.k}/3</b><em>${L.k===3?'Último día con estas escalas: llévalas a tu mejor tempo':L.k===1?'Escalas nuevas: empieza lento y limpio':'Repite y sube el tempo si salen bien'}</em></span></div>
+ ${diNxHTML(L)}
  ${diFranja('nw','Escalas nuevas','10–15 min · las mismas 3 días: perfecciónalas y sube el tempo',L.nw,L)}
  ${L.rf.length?diFranja('rf','Refresco','5 min · escalas de bloques anteriores',L.rf,L):`<p class="dinote">En el primer bloque no hay refresco: céntrate en las 4 nuevas.</p>`}
+ ${diFreeHTML(L)}
  <button class="mk wide dirnd" data-act="sorpresa">Escala al azar</button>
  <p class="dinote">Toca ▶ para abrir la escala con partitura y metrónomo al tempo marcado. Al volver, se guarda el tempo al que la dejaste. Con ↻ cambias una escala nueva por otra de otro tipo (de las que tengas elegidas en Ajustes) y se suma a tu colección.</p>`:DIT.tab==='cfg'?diCfgHTML():DIT.tab==='rank'?'<div id="ibRank" class="ibr"></div>':diHis()}`;
  if(DIT.tab==='rank'){const rk=$('#ibRank');window.IB?IB.render(rk):rk.innerHTML='<h2 class="trof">Ranking</h2><p class="dinote">Cargando…</p>'}
@@ -2793,9 +2816,14 @@ R.dia=()=>{const el=$('#dia');const L=diToday();
   if(['tipo','tipos','key','keys','orden','rehacer'].includes(a)){diCfgAct(a,b.dataset.v);return}
   if(a==='invf'){DIT.f=b.dataset.v;const y=window.scrollY;R.dia();window.scrollTo(0,y);return}
   if(a==='glex'){diGlobalExam();return}
+  if(a==='pkt'||a==='pkk'||a==='pkadd'){const f=DIT.pick=DIT.pick||{t:DI_TIPOS[0],k:0};
+   if(a==='pkt'){f.t=b.dataset.v;if(!diKeysOf(f.t).includes(f.k))f.k=diKeysOf(f.t)[0]}else if(a==='pkk')f.k=+b.dataset.v;
+   else{const id=f.t+':'+f.k;L.free=L.free||[];if([...L.nw,...L.rf,...L.free].includes(id))toast('Ya la tienes hoy');else{L.free.push(id);diCollect([id]);DIT.open=id;diSave()}}
+   const y=window.scrollY;R.dia();window.scrollTo(0,y);return}
   if(a==='sorpresa'){const P=diPool(),id=P[Math.floor(Math.random()*P.length)];diCollect([id]);diSave();const [sc,k]=id.split(':'),v=st.vars.esc||'corcheas',l=diHist(id).pop();st.vars.esc=v;st.cat='esc';st.key=+k;st.scale=sc;st.tempos['esc:'+v]=st.tempoG=l?l.bpm:DI_T0;save();toast(diName(id));location.hash='esc';return}
   if(a==='tgl'||a==='rst'){const f=DIT[b.dataset.f];if(a==='rst'){f.run=false;f.left=f.len;f.w10=0}else if(f.run){f.left=diLeft(f);f.run=false}else{if(f.left<=0)f.left=f.len;f.t=Date.now();f.run=true}R.dia();return}
   const row=b.closest('.dirow');if(!row)return;const id=row.dataset.id,r=diRow(id,L);
+  if(a==='frm'){L.free=(L.free||[]).filter(x=>x!==id);delete L.res[id];diSave();R.dia();return}
   if(a==='swap'){if(r.done)return toast('Ya la has tocado: se queda');const i=L.nw.indexOf(id);if(i<0)return;
    const tl=[...L.nw.map(x=>x.split(':')[0])];let n=diFresh(1,[...L.nw,...L.rf],tl);if(n.length){DI.intro.push(n[0]);toast('Nueva en tu colección: '+diName(n[0]))}else n=diReview(1,[...L.nw,...L.rf]);if(!n.length)return toast('No hay otra escala con tus ajustes');
    if(!diHist(id).length)DI.intro=DI.intro.filter(x=>x!==id);L.nw[i]=n[0];const B=DI.blocks[L.b];const j=B.indexOf(id);if(j>=0)B[j]=n[0];delete L.res[id];diSave();R.dia();return}
@@ -2813,6 +2841,7 @@ function paintDia(){const el=$('#diaCard');if(!el)return;const L=diToday(),all=[
  el.querySelector('.ring').style.setProperty('--p',Math.round(n/all.length*100));el.querySelector('.ring b').textContent=n+'/'+all.length;
  el.querySelector('em').textContent=`Bloque ${L.b+1} · día ${L.k}/3 · ${L.nw.slice(0,2).map(diName).join(', ')}…`}
 
+IBT.onSync=()=>{try{paintDia();if(view==='dia'&&DIT.tab==='hoy'){const L=DI.days[DI.days.length-1];if(L&&L.d!==diYmd(diNow()))R.dia();else{const i=document.querySelector('#dia .dinx i');if(i){i.textContent='Hora de la nube';i.className='on'}}}}catch(e){}};
 window.diDebug={get EXS(){return EXS},exNotes,exAnalyze,diExam,exInit,get DI(){return DI},set DI(o){DI=o},diToday,diNewBlock,diName,diYmd,DI_CUR,diPool};
 
 /* routing */
