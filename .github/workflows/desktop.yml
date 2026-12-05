@@ -1,0 +1,25 @@
+name: Compilar escritorio
+on:
+  workflow_dispatch:
+  push:
+    paths: ['desktop/**']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Instalar y compilar
+        working-directory: desktop
+        run: |
+          npm install
+          npm run dist
+      - name: Publicar en la release desktop-latest
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --title "In Brass escritorio" --notes "Instalador y versión portable para Windows" --latest=false
+          gh release upload desktop-latest desktop/dist/*.exe --clobber
