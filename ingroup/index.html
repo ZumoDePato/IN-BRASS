@@ -280,6 +280,7 @@ button.wrong{background:rgba(255,133,119,.18);border-color:var(--bad)}
 .board .m0 .rk{background:var(--silver);color:#121214}.board .m1 .rk{background:#b3b3b5;color:#121214}.board .m2 .rk{background:#a77f1f;color:#fff}
 .board .rs{font:800 21.8px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
 .board .rd{font-size:13px;color:var(--mute)}.board .rt{font-size:13px;color:var(--mute);white-space:nowrap}
+.board li.me{border-color:var(--acc,#e2b13c);box-shadow:0 0 0 1px var(--acc,#e2b13c) inset}
 .board .empty{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;color:var(--mute);padding:28px}
 .best b{color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -777,9 +778,10 @@ html.embed .wrap{padding-top:56px;padding-bottom:120px}
 <!-- RÉCORDS -->
 <section class="view" id="v-records">
   <div class="mhead"><button class="bk" data-home aria-label="Volver">←</button><h2>Récords</h2><div class="score"><b id="rTot">0</b><small>partidas</small></div></div>
+  <div class="chips" id="rScope" style="margin-bottom:10px"></div>
   <div class="chips" id="rTabs" style="margin-bottom:14px"></div>
   <ol class="board" id="rList"></ol>
-  <p class="hint" style="margin-top:14px">Se guardan en este dispositivo.</p>
+  <p class="hint" id="rHint" style="margin-top:14px">Se guardan en este dispositivo.</p>
 </section>
 </div>
 <div class="modal sheetm" id="mSnd" role="dialog" aria-modal="true" aria-labelledby="sndT"><div class="box">
@@ -903,9 +905,18 @@ sndSets();
 const MODES=[['int','Intervalos','intervalos'],['tune','Afinar nota','afinar'],['chord','Construir acorde','acordes'],['emb','Embocadura','embocadura']];
 function board(k){try{return JSON.parse(localStorage.getItem('ingroup-sb-'+k))||[]}catch(e){return[]}}
 function saveScore(k,sc,det){if(!sc)return false;const b=board(k),best=b[0]?b[0].s:0;b.push({s:sc,d:det,t:Date.now()});b.sort((x,y)=>y.s-x.s);
-  try{localStorage.setItem('ingroup-sb-'+k,JSON.stringify(b.slice(0,10)))}catch(e){}return sc>best}
-let rSel=0;
-function rRender(){const[k,,go]=MODES[rSel],b=board(k);$('#rTot').textContent=MODES.reduce((a,[m])=>a+board(m).length,0);
+  try{localStorage.setItem('ingroup-sb-'+k,JSON.stringify(b.slice(0,10)))}catch(e){}try{window.IB&&IB.sync&&IB.sync()}catch(e){}return sc>best}
+let rSel=0,rRank=false;
+function rWorld(){const[k]=MODES[rSel],L=$('#rList'),H=$('#rHint');const IBx=window.IB;
+  if(!IBx||!IBx.igBoard){L.innerHTML='<li class="empty">El ranking necesita tu cuenta de In Brass.</li>';return}
+  L.innerHTML='<li class="empty">Cargando ranking…</li>';H.textContent='Se actualiza al terminar cada partida. Con el modo oculto no apareces.';
+  IBx.igBoard(k).then(r=>{if(!rRank||MODES[rSel][0]!==k)return;
+    if(!r||!r.rows.length){L.innerHTML='<li class="empty">Aún nadie ha jugado este modo. ¡Sé el primero!</li>';return}
+    const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    L.innerHTML=r.rows.map((e,i)=>`<li class="${i<3?'m'+i:''}${e.uid===r.uid?' me':''}"><span class="rk">${i+1}</span><span class="rs">${e.s.toLocaleString('es-ES')}</span><span class="rd">${esc(e.name)}${e.uid===r.uid?' · tú':''}</span><span class="rt"></span></li>`).join('')+(r.me&&r.me>r.rows.length?`<li class="me"><span class="rk">${r.me}</span><span class="rs">${(board(k)[0]||{s:0}).s.toLocaleString('es-ES')}</span><span class="rd">Tú</span><span class="rt"></span></li>`:'')
+  }).catch(()=>{if(rRank)L.innerHTML='<li class="empty">No se ha podido cargar el ranking. Revisa la conexión.</li>'})}
+function rRender(){if(rRank){$('#rTot').textContent=MODES.reduce((a,[m])=>a+board(m).length,0);return rWorld()}
+  $('#rHint').textContent='Se guardan en este dispositivo.';const[k,,go]=MODES[rSel],b=board(k);$('#rTot').textContent=MODES.reduce((a,[m])=>a+board(m).length,0);
   $('#rList').innerHTML=b.length?b.map((e,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i+1}</span><span class="rs">${e.s.toLocaleString('es-ES')}</span><span class="rd">${e.d||''}</span><span class="rt">${new Date(e.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span></li>`).join('')
     :`<li class="empty">Aún no hay partidas en este modo.<button class="pri" data-to="${go}">Jugar ahora</button></li>`;
   const bt=$('#rList').querySelector('[data-to]');if(bt)bt.onclick=()=>location.hash=bt.dataset.to}
@@ -1391,6 +1402,7 @@ function kShow(){if(!K.c)kLoad(CO.find(c=>/nun-danket/.test(c.id))||CO[0]);else{
 function kReset(){kHalt();K.pos=0;K.cur=-1;if(K.c){kUI();kFrame(true)}}
 
 chips($('#rTabs'),MODES.map(m=>[m[1]]),0,i=>{rSel=i;rRender()});
+chips($('#rScope'),[['Mis récords'],['Ranked']],0,i=>{rRank=i===1;rRender()});
 route();
 }
 </script>

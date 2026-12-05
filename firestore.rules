@@ -27,6 +27,25 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Ranked de Ingroup: mejor puntuación de cada modo. Todos leen, solo el dueño escribe (con tope razonable).
+    match /igscores/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'key', 'best', 'updated'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 20
+        && request.resource.data.best is map
+        && request.resource.data.best.keys().hasOnly(['int', 'tune', 'chord', 'emb'])
+        && (!('int' in request.resource.data.best) || (request.resource.data.best.int is int && request.resource.data.best.int > 0 && request.resource.data.best.int <= 1000000))
+        && (!('tune' in request.resource.data.best) || (request.resource.data.best.tune is int && request.resource.data.best.tune > 0 && request.resource.data.best.tune <= 1000000))
+        && (!('chord' in request.resource.data.best) || (request.resource.data.best.chord is int && request.resource.data.best.chord > 0 && request.resource.data.best.chord <= 1000000))
+        && (!('emb' in request.resource.data.best) || (request.resource.data.best.emb is int && request.resource.data.best.emb > 0 && request.resource.data.best.emb <= 1000000))
+        && request.resource.data.updated == request.time
+        && getAfter(/databases/$(database)/documents/names/$(request.resource.data.key)).data.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Copia privada del progreso de cada jugador: solo la lee y la escribe su dueño.
     match /saves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;

@@ -6,6 +6,7 @@
    Firestore:
      saves/{uid}    → privado: nombre, modo oculto y copia del progreso
      players/{uid}  → público: nombre, puntos y medallas (no existe si estás en modo oculto)
+     igscores/{uid} → público: mejores puntuaciones de Ingroup (ranked); no existe en modo oculto
      names/{clave}  → reserva el nombre para que sea único
    Usa del diario lo que index.html expone en window.DIX. */
 import { firebaseConfig } from './firebase-config.js';
@@ -45,6 +46,32 @@ function rankSnap() {
   }
   return { points, counts, top, n, scales };
 }
+/* Ingroup: mejor puntuación de cada modo (igscores/{uid}, público salvo en modo oculto) */
+const IGM = ['int', 'tune', 'chord', 'emb'];
+function igBest() {
+  const best = {};
+  for (const k of IGM) { try { const b = JSON.parse(LS.get('ingroup-sb-' + k) || '[]'); const v = b[0] && +b[0].s; if (v > 0) best[k] = Math.min(Math.floor(v), 1000000); } catch (e) {} }
+  return best;
+}
+const iDoc = () => ff.doc(db, 'igscores', user.uid);
+async function pushIg() {
+  const best = igBest(), none = !Object.keys(best).length;
+  if (prof.hidden || none) { if (prof.hidden) await ff.deleteDoc(iDoc()).catch(() => {}); return; }
+  await ff.setDoc(iDoc(), { name: prof.name, key: prof.key, best, updated: ff.serverTimestamp() });
+}
+async function igBoard(mode) {
+  if (!db || !IGM.includes(mode)) return null;
+  const s = await ff.getDocs(ff.query(ff.collection(db, 'igscores'), ff.orderBy('best.' + mode, 'desc'), ff.limit(30)));
+  const rows = s.docs.map(d => ({ uid: d.id, name: d.data().name, s: d.data().best[mode] }));
+  let me = null;
+  const mine = igBest()[mode];
+  if (user && prof && !prof.hidden && mine) {
+    const i = rows.findIndex(r => r.uid === user.uid);
+    if (i >= 0) me = i + 1;
+    else { const c = await ff.getCountFromServer(ff.query(ff.collection(db, 'igscores'), ff.where('best.' + mode, '>', mine))); me = c.data().count + 1; }
+  }
+  return { rows, me, uid: user && user.uid };
+}
 const sDoc = () => ff.doc(db, 'saves', user.uid), pDoc = () => ff.doc(db, 'players', user.uid);
 
 async function pushRank() {
@@ -52,6 +79,7 @@ async function pushRank() {
   if (prof.hidden) { await ff.deleteDoc(pDoc()).catch(() => {}); return; }
   await ff.setDoc(pDoc(), { name: prof.name, key: prof.key, ...rankSnap(), updated: ff.serverTimestamp() });
 }
+const pushAll = async () => { await pushRank(); await pushIg().catch(e => console.warn('ranked', e)); };
 async function upload() {
   if (!user || !prof || !db) return;
   const data = snapObj(), size = JSON.stringify(data).length;
@@ -59,7 +87,7 @@ async function upload() {
   const t = +LS.get('ib_stamp') || Date.now();
   await ff.setDoc(sDoc(), { name: prof.name, key: prof.key, hidden: !!prof.hidden, data, t, updated: ff.serverTimestamp() });
   LS.set('ib_synced', t);
-  await pushRank();
+  await pushAll();
 }
 function schedule(ms = 2500) { clearTimeout(upT); upT = setTimeout(() => upload().catch(e => console.warn('nube', e)), ms); }
 /* mira si ha cambiado algo en el móvil; si sí, lo sube */
@@ -312,6 +340,6 @@ async function boot() {
   fa.onAuthStateChanged(auth, u => onUser(u).catch(e => { console.warn(e); if (u && LS.get('ib_uid') === u.uid) start(); }));
 }
 
-window.IB = { render, sync, logout, info: () => user && prof ? { name: prof.name, email: user.email || '' } : null };
+window.IB = { igBoard, render, sync, logout, info: () => user && prof ? { name: prof.name, email: user.email || '' } : null };
 boot();
 X.redraw();
