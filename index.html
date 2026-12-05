@@ -316,6 +316,26 @@ body.hasTabs main.view{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .excoach{width:100%;text-align:left;background:var(--accSoft);border-radius:16px;padding:14px 16px}.excoach small{color:var(--acc);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}.excoach p{margin:6px 0 0;line-height:1.5;font-size:15px}
 .glc{border:1px solid var(--line);background:var(--chip);border-radius:20px;padding:14px 16px;margin:0 0 16px;display:grid;gap:8px}.glh{display:flex;align-items:center;gap:12px}.glh small{display:block;color:var(--soft);font-size:12px}.glh b{font-size:20px}
 .glp{margin:0;font-size:14px;color:var(--soft)}.glp b{color:var(--ink)}.glb{min-height:46px;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:800}.glb:disabled{opacity:.45}.gls{color:var(--soft);font-size:12px}
+/* ===== Escritorio: barra lateral y contenido centrado (pantallas anchas) ===== */
+@media(min-width:1000px){
+:root{--rail:232px}
+body{padding-left:var(--rail)}
+.tabbar,.tabbar[hidden]{display:flex!important;position:fixed;left:0;top:0;bottom:0;right:auto;margin:0;width:var(--rail);flex-direction:column;align-items:stretch;gap:6px;padding:86px 14px 14px;border-radius:0;background:color-mix(in srgb,var(--ink) 4%,var(--bg));backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-right:1px solid var(--line);animation:none;z-index:9}
+.tabbar::before{content:"In Brass";position:absolute;top:24px;left:24px;font-weight:800;font-size:21px;letter-spacing:-.01em;color:var(--acc)}
+.tabbar button{width:100%;min-height:46px;padding:0 14px;border-radius:12px;justify-content:flex-start;font-size:15px}
+.tabbar button:hover:not([aria-current=true]){background:var(--chip);color:var(--ink)}
+body.igModal .tabbar{display:none!important}body.igModal{padding-left:0}
+.topbar .brand{display:none}
+.transport{left:var(--rail)}
+body.hasTabs main.view{padding-bottom:56px}body.hasTabs #exv{padding-bottom:130px}
+.wrapx{max-width:1060px}
+.topbar .wrapx{justify-content:flex-end}.topbar .wrapx>*{flex:none}.topbar .wrapx>.ttl,.topbar .wrapx>h1,.topbar .wrapx>.sub{margin-right:auto}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
+button:not(.tabbar button):hover{filter:brightness(1.06)}
+.pcard:hover,.tile:hover,.today:hover,.big:hover{transform:translateY(-1px)}
+.sheet{right:24px}
+}
+@media(min-width:1000px) and (min-height:900px){.hero{padding-top:40px}}
 body.inIg{background:#121214}body.inIg .topbar,body.inIg .tabbar{color-scheme:dark}body.inIg .topbar{color:#ededee;background:rgba(18,18,20,.92);border-color:#26262a}body.inIg .tabbar button{color:#9a9aa2}body.inIg .tabbar button[aria-current=true]{background:#ededee;color:#141416}
 .igv{padding:0!important;min-height:100vh;background:#121214;animation:none!important}
 #igHost{display:block;min-height:calc(100vh - 60px)}

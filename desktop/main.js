@@ -5,7 +5,7 @@ const URL_APP = 'https://zumodepato.github.io/IN-BRASS/';
 
 function create() {
   const w = new BrowserWindow({
-    width: 1100, height: 820, minWidth: 380, minHeight: 560,
+    width: 1280, height: 840, minWidth: 1000, minHeight: 640,
     backgroundColor: '#0d0d0f', title: 'In Brass', icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true }
