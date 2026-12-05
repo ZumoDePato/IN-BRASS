@@ -44,7 +44,7 @@ function rankSnap() {
     const r = diRank(id); if (r < 0) continue;
     scales[id] = r; counts[r]++; points += PTS[r]; n++; if (r > top) top = r;
   }
-  return { points, counts, top, n, scales };
+  return { points, counts, top, n, scales, glv: Math.max(-1, Math.min(6, X.glv ? X.glv() : -1)) };
 }
 /* Ingroup: mejor puntuación de cada modo (igscores/{uid}, público salvo en modo oculto) */
 const IGM = ['int', 'tune', 'chord', 'emb'];
@@ -260,8 +260,9 @@ function detHTML(p) {
 function rowHTML(p, i) {
   const top = typeof p.top === 'number' ? p.top : -1, mine = user && p.uid === user.uid, c = p.counts || [];
   const hi = DI_RK.map((r, k) => c[k] ? `${c[k]} ${r.n}` : '').filter(Boolean).reverse().slice(0, 1).join(' · ');
+  const gl = typeof p.glv === 'number' && p.glv >= 0 ? 'Nivel ' + DI_RK[p.glv].n : '';
   return `<li class="ibrow${mine ? ' me' : ''}"><button data-ibp="${p.uid}"><span class="ibpos">${i + 1}</span>${ava(p)}
-   <span class="ibn">${rkName(p.name || '—', top)}<small>${mine ? 'Tú · ' : ''}${p.n || 0} ${p.n === 1 ? 'escala' : 'escalas'}${hi ? ' · ' + hi : ''}</small></span><strong>${fmt(p.points)}</strong></button>${open === p.uid ? detHTML(p) : ''}</li>`;
+   <span class="ibn">${rkName(p.name || '—', top)}<small>${mine ? 'Tú · ' : ''}${p.n || 0} ${p.n === 1 ? 'escala' : 'escalas'}${hi ? ' · ' + hi : ''}${gl ? ' · ' + gl : ''}</small></span><strong>${fmt(p.points)}</strong></button>${open === p.uid ? detHTML(p) : ''}</li>`;
 }
 /* podio: 2.º – 1.º – 3.º sobre un escenario con focos */
 function podiumHTML(b) {

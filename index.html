@@ -295,6 +295,25 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .tabbar button[aria-current=true]{background:var(--ink);color:var(--bg)}
 body.hasTabs main.view{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tabbar button{padding:0 16px}@media(max-width:420px){.tabbar{gap:2px}.tabbar button{padding:0 12px;gap:6px;font-size:14px}}
+.exm{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:auto;animation:exin .25s ease}.exm.out{opacity:0;transition:opacity .2s}
+@keyframes exin{from{opacity:0;transform:translateY(14px)}}
+.exh{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}.exh b{flex:1;font-size:17px;font-weight:800}.exh small{color:var(--soft);font-size:13px}
+.exx{width:38px;height:38px;border-radius:50%;background:var(--chip);font-size:16px}
+.exb{padding:18px 18px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+.exk{text-align:center;display:grid;justify-items:center;gap:6px}.exk h2{margin:6px 0 0;font-size:24px;font-weight:800}.exk p{margin:0;color:var(--soft)}
+.exs{margin:16px 0;border-radius:16px;padding:10px;background:#fff;overflow:hidden}.exs svg{width:100%;height:auto;display:block}
+.exl{margin:0 0 16px;padding-left:20px;color:var(--soft);font-size:14.5px;line-height:1.5}.exl b{color:var(--ink)}
+.exgo{width:100%;min-height:52px;border-radius:16px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:16px;margin-top:6px}
+.exno{width:100%;min-height:44px;margin-top:8px;border-radius:14px;background:var(--chip);color:var(--ink);font-weight:700}
+.exr{text-align:center;display:grid;justify-items:center;gap:14px;padding-top:40px}
+.exc{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font:800 72px/1 Manrope,system-ui,sans-serif;background:var(--chip);box-shadow:0 0 0 4px var(--line)}.exc.go{background:var(--accSoft);color:var(--acc);box-shadow:0 0 0 4px var(--acc);animation:expulse 1s ease-in-out infinite}.exc.spin{animation:expulse 1s infinite}
+@keyframes expulse{50%{transform:scale(1.06)}}
+.exbar{width:100%;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.exbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s linear}
+.exres{display:grid;gap:2px;justify-items:center}.exres small{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.exres b{font:800 84px/1 Manrope,system-ui,sans-serif}.exres span{color:var(--soft);font-size:14px}.exres.ok small,.exres.ok b{color:var(--gr,#3ecf8e)}.exres.ko small,.exres.ko b{color:var(--rd,#ff6b6b)}
+.exg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.exg div{background:var(--chip);border-radius:14px;padding:12px 6px}.exg b{display:block;font-size:20px;font-weight:800}.exg small{color:var(--soft);font-size:12px}
+.excoach{width:100%;text-align:left;background:var(--accSoft);border-radius:16px;padding:14px 16px}.excoach small{color:var(--acc);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}.excoach p{margin:6px 0 0;line-height:1.5;font-size:15px}
+.glc{border:1px solid var(--line);background:var(--chip);border-radius:20px;padding:14px 16px;margin:0 0 16px;display:grid;gap:8px}.glh{display:flex;align-items:center;gap:12px}.glh small{display:block;color:var(--soft);font-size:12px}.glh b{font-size:20px}
+.glp{margin:0;font-size:14px;color:var(--soft)}.glp b{color:var(--ink)}.glb{min-height:46px;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:800}.glb:disabled{opacity:.45}.gls{color:var(--soft);font-size:12px}
 body.inIg{background:#121214}body.inIg .topbar,body.inIg .tabbar{color-scheme:dark}body.inIg .topbar{color:#ededee;background:rgba(18,18,20,.92);border-color:#26262a}body.inIg .tabbar button{color:#9a9aa2}body.inIg .tabbar button[aria-current=true]{background:#ededee;color:#141416}
 .igv{padding:0!important;min-height:100vh;background:#121214;animation:none!important}
 #igHost{display:block;min-height:calc(100vh - 60px)}
@@ -2565,7 +2584,7 @@ function diRowHTML(id,L){const r=diRow(id,L),l=diLast(id,L),sug=l&&l.r==='bien'&
  ${sug?`<button class="dsug" data-act="sug" data-v="${sug}">Salió bien: sube a ${sug} bpm</button>`:''}
  <small class="dstep">3 · ¿Cómo ha salido?</small>
  <div class="drate">${Object.entries(DI_RATE).map(([k,n])=>`<button data-act="r" data-v="${k}" class="r-${k}" aria-pressed="${r.r===k}">${n}</button>`).join('')}</div>
- <button class="dchk${will?' up':''}" data-act="done" aria-pressed="${r.done}">${r.done?'✓ Hecha':will?`Confirmar y subir a ${g.rk.n} ${diMedal(gi)}`:`Confirmar: ${DI_PATN[r.pat]} a ♩ ${r.bpm}`}</button></div>`}
+ <button class="dchk${will?' up':''}" data-act="done" aria-pressed="${r.done}">${r.done?'✓ Hecha':will?`Examen para subir a ${g.rk.n} ${diMedal(gi)}`:`Confirmar: ${DI_PATN[r.pat]} a ♩ ${r.bpm}`}</button></div>`}
 function diFranja(k,t,sub,ids,L){const n=ids.filter(id=>L.res[id]&&L.res[id].done).length;
  return `<section class="difr"><div class="dfh"><span><small>Franja ${k==='nw'?1:2} · ${n}/${ids.length}</small><b>${t}</b><em>${sub}</em></span>${diTimer(k)}</div>${ids.map(id=>diRowHTML(id,L)).join('')}</section>`}
 function diSpark(h){if(h.length<2)return '';const W=110,H=30,v=h.map(x=>x.bpm),lo=Math.min(...v),hi=Math.max(...v),sp=hi-lo||1;
@@ -2589,14 +2608,14 @@ function diInv(){const all=[...new Set([...(DI.col||[]),...Object.keys(DI.best||
  const ranked=ids.filter(id=>diRank(id)>=0).sort((a,b)=>diRank(b)-diRank(a)||top(b)-top(a)),none=ids.filter(id=>diRank(id)<0);
  const cnt=DI_RK.map((_,i)=>all.filter(id=>diRank(id)===i).length),hi=cnt.reduce((m,c,i)=>c?i:m,-1);
  const rest=ranked.slice(1),big=rest.filter(id=>diRank(id)>=2),sm=rest.filter(id=>diRank(id)<2);
- return `<h2 class="trof">Sala de trofeos</h2><p class="trofs">${all.length} ${all.length===1?'escala':'escalas'} en tu inventario${hi>=0?` · ${cnt[hi]} en ${DI_RK[hi].n}`:''}</p>
+ return glCard()+`<h2 class="trof">Sala de trofeos</h2><p class="trofs">${all.length} ${all.length===1?'escala':'escalas'} en tu inventario${hi>=0?` · ${cnt[hi]} en ${DI_RK[hi].n}`:''}</p>
  <div class="rkcount">${DI_RK.map((r,i)=>`<div>${diMedal(i)}<b>${cnt[i]}</b><small>${r.n}</small></div>`).join('')}</div>
  <div class="invf">${[['todas','Todas'],['mayor','Mayores'],['menor','Menores'],['modos','Modos'],['blues','Penta y blues']].map(([k,n])=>`<button data-act="invf" data-v="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div>
  ${ranked.length?diInvCard(ranked[0],'feat'):`<p class="dinote">Aún no tienes escalas con rango${fg?' en este grupo':''}. Confirma una escala normal a ♩ 60 en el diario para tu primera medalla de madera.</p>`}
  ${big.length?`<div class="invl">${big.map(id=>diInvCard(id)).join('')}</div>`:''}
  ${sm.length?`<div class="invsm">${sm.map(id=>diInvCard(id,'sm')).join('')}</div>`:''}
  ${none.length?`<h2 class="sect">Sin rango todavía</h2><div class="invl">${none.map(id=>`<div class="inv lock">${diMedal(-1)}<span><b>${escH(diName(id))}</b><small>Tócala normal a ♩ 60 para Madera</small></span></div>`).join('')}</div>`:''}
- <details class="rkhelp"><summary>Cómo se sube de rango</summary><ol>${DI_RK.map((r,i)=>`<li>${diMedal(i)}<span><b class="rkn rk-${r.k}">${r.n}</b><small>${r.req.map(([p,t])=>cap(DI_PATN[p])+' a '+t).join(' · ')}</small></span></li>`).join('')}</ol><p class="dinote">Tempo de negra. Cuenta cuando confirmas la escala completa en el diario (valorada Bien o Regular). Los rangos van en orden: para Oro necesitas antes Plata.</p></details>`}
+ <details class="rkhelp"><summary>Cómo se sube de rango</summary><p class="dinote">Para subir de rango hay que aprobar un examen grabado (máximo 5 al día): la app escucha tus notas, afinación y ritmo.</p><ol>${DI_RK.map((r,i)=>`<li>${diMedal(i)}<span><b class="rkn rk-${r.k}">${r.n}</b><small>${r.req.map(([p,t])=>cap(DI_PATN[p])+' a '+t).join(' · ')}</small></span></li>`).join('')}</ol><p class="dinote">Tempo de negra. Cuenta cuando confirmas la escala completa en el diario (valorada Bien o Regular). Los rangos van en orden: para Oro necesitas antes Plata.</p></details>`}
 function diHis(){const days=DI.days.filter(diDone),ids=[...new Set(days.flatMap(L=>Object.keys(L.res).filter(id=>L.res[id].done)))];
  if(!days.length)return diInv()+diColHTML()+`<p class="dinote">Aún no hay días practicados. Marca tus escalas como hechas en «Hoy» y aquí verás la evolución del tempo de cada una.</p>`;
  const rows=ids.map(id=>({id,h:diHist(id)})).sort((a,b)=>b.h[b.h.length-1].i-a.h[a.h.length-1].i);
@@ -2626,7 +2645,102 @@ function diCfgAct(a,v){const c=DI.cfg;
   diSave();DIT.tab='hoy';toast('Bloque actualizado');R.dia();return}
  diSave();R.dia()}
 /* lo que usa cuenta.js (ranking) */
-window.DIX={get DI(){return DI},DI_RK,get DI_CUR(){return DI_CUR},diRank,diMedal,diName,diSave,escH,toast,redraw:()=>{if(view==='dia'&&DIT.tab==='rank')R.dia()}};
+/* ===== Exámenes para subir de rango =====
+   Se graba la escala y se analiza en el móvil (notas, afinación y ritmo). 5 intentos al día.
+   scale  → hay que aprobarlo para subir el rango de esa escala
+   global → sube el nivel global del jugador (hace falta tener puntos suficientes) */
+const EX_MAX=5,EX_PASS=70,GL_PTS=[5,20,50,100,200,400,800];
+const exInit=()=>{if(!DI.exam)DI.exam={d:'',n:0,log:[]};const t=diYmd(new Date());if(DI.exam.d!==t){DI.exam.d=t;DI.exam.n=0}return DI.exam};
+const exLeft=()=>Math.max(0,EX_MAX-exInit().n);
+const diPoints=()=>DI_CUR.reduce((a,id)=>{const r=diRank(id);return a+(r>=0?[1,2,4,8,16,32,64][r]:0)},0);
+const glv=()=>typeof DI.glv==='number'?DI.glv:-1;
+const diWouldRise=(id,pat,bpm)=>{const b={...diBest(id)};b[pat]=Math.max(b[pat]||0,bpm);const f=x=>{let i=-1;for(const r of DI_RK){if(r.req.every(([p,t])=>(x[p]||0)>=t))i++;else break}return i};return f(b)>diRank(id)};
+function exYin(b,sr,fmin){const n=b.length,tmin=Math.floor(sr/1500),tmax=Math.min(Math.ceil(sr/fmin),n>>1),W=n-tmax;let r=0;for(let i=0;i<W;i++)r+=b[i]*b[i];if(Math.sqrt(r/W)<.006)return null;
+ const d=new Float32Array(tmax+2);for(let t=1;t<=tmax;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
+ let run=0;const c=new Float32Array(tmax+2);c[0]=1;for(let t=1;t<=tmax;t++){run+=d[t];c[t]=d[t]*t/(run||1)}
+ let t=Math.max(2,tmin);while(t<tmax-1){if(c[t]<.15){while(t+1<tmax-1&&c[t+1]<c[t])t++;break}t++}
+ if(t>=tmax-1){let m=Math.max(2,tmin);for(let i=m;i<tmax-1;i++)if(c[i]<c[m])m=i;if(c[m]>.35)return null;t=m}
+ const a=c[t-1],bb=c[t],cc=c[t+1],den=2*(2*bb-a-cc),tau=den?t+(cc-a)/den:t;return sr/tau}
+/* notas esperadas (sonido real) con su inicio y duración en segundos */
+function exNotes(ex){const s={cat:'esc',vars:{esc:(DI_PAT.find(x=>x[0]===ex.pat)||DI_PAT[0])[2]},key:+ex.id.split(':')[1],scale:ex.id.split(':')[0],range:st.range,rest:'off',fing:'off'};
+ const sc=buildScore(s),spt=60/ex.bpm/12,out=[];let t=0;
+ for(const e of sc.ev){const d=e.d*spt;if(e.p){const m=midiOf(e.p)+TRI();if(e.tied&&out.length)out[out.length-1].t1=t+d;else out.push({t0:t,t1:t+d,m,w:e.p})}t+=d}
+ return {sc,notes:out,total:t}}
+const exMed=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]};
+/* frames: [{t,m}] (t en s desde el primer tiempo del examen; m = midi con decimales o null) */
+function exAnalyze(frames,notes,bpm){const spb=60/bpm,N=notes.length;
+ const win=(n,off)=>{const d=n.t1-n.t0,a=n.t0+off+d*.22,b=n.t1+off-d*.08;return frames.filter(f=>f.t>=a&&f.t<=b&&f.m!=null)};
+ const okAt=(n,off)=>{const v=win(n,off);if(v.length<2)return false;return Math.abs(exMed(v.map(f=>f.m))-n.m)<=.6};
+ let best=0,bo=0;for(let off=-.5;off<=.9001;off+=.025){let c=0;for(const n of notes)if(okAt(n,off))c++;if(c>best||(c===best&&Math.abs(off)<Math.abs(bo))){best=c;bo=off}}
+ let okN=0,sumC=0,sumR=0,rN=0;const bad=[];
+ for(const n of notes){const v=win(n,bo);let ok=false;
+  if(v.length>=2){const m=exMed(v.map(f=>f.m)),dev=(m-n.m)*100;if(Math.abs(dev)<=60){ok=true;okN++;sumC+=Math.max(0,1-Math.max(0,Math.abs(dev)-10)/30)}else bad.push({w:n.w,got:m})}else bad.push({w:n.w,got:null});
+  if(ok){const a=n.t0+bo-.3*spb,b=n.t0+bo+.6*spb,f0=frames.find(f=>f.t>=a&&f.t<=b&&f.m!=null&&Math.abs(f.m-n.m)<=.6);if(f0){const e=Math.abs(f0.t-(n.t0+bo));sumR+=1-Math.min(1,Math.max(0,e-.18*spb)/(.4*spb));rN++}}}
+ const acc=N?okN/N:0,into=okN?sumC/okN:0,off=Math.abs(bo),rhy=(rN?sumR/rN:0)*Math.max(0,1-Math.max(0,off-.15)/(.6*spb));
+ const score=Math.round(100*(.55*acc+.25*into+.20*rhy));
+ return{score,acc:Math.round(acc*100),okN,N,into:Math.round(into*100),rhy:Math.round(rhy*100),off:Math.round(bo*1000),bad:bad.slice(0,6),pass:score>=EX_PASS&&acc>=.7&&into>=.5}}
+let EXS=null;
+function exClose(){if(!EXS)return;EXS.dead=true;clearInterval(EXS.iv);clearTimeout(EXS.to);try{EXS.stream&&EXS.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{EXS.ac&&EXS.ac.close()}catch(e){}const o=EXS.el;EXS=null;o.classList.add('out');setTimeout(()=>o.remove(),200)}
+const exWr=n=>{try{const m=midiOf(n.w);return nm(m-TRI()+0)}catch(e){return '?'}};
+function diExam(ex){if(EXS)return;exInit();
+ if(!exLeft()){toast('Hoy ya has hecho tus '+EX_MAX+' exámenes. Mañana tendrás otros '+EX_MAX);return}
+ let P;try{P=exNotes(ex)}catch(e){toast('No se ha podido preparar el examen');return}
+ const o=document.createElement('div');o.className='exm';document.body.appendChild(o);EXS={el:o,ex,P,frames:[]};
+ const hdr=()=>`<div class="exh"><button class="exx" aria-label="Cerrar">✕</button><b>${ex.kind==='global'?'Examen de nivel global':'Examen de rango'}</b><small>Te quedan ${exLeft()} hoy</small></div>`;
+ const tgt=ex.kind==='global'?DI_RK[ex.g]:DI_RK[Math.min(6,diRank(ex.id)+1)];
+ const intro=()=>{const W=Math.min(560,(innerWidth||390)-36);let svg='';try{svg=toSVG(renderScore(P.sc,W,{fing:'off'}),PAPER,22,8)}catch(e){}
+  o.innerHTML=hdr()+`<div class="exb"><div class="exk">${diMedal(DI_RK.indexOf(tgt),true)}<h2>${escH(diName(ex.id))}</h2><p>${cap(DI_PATN[ex.pat])} a ♩ ${ex.bpm} · para <b class="rkn rk-${tgt.k}">${tgt.n}</b></p></div>
+  <div class="exs paper">${svg}</div>
+  <ul class="exl"><li>Habrá <b>4 clics</b> de entrada y después toca la escala <b>sin parar</b>, a tempo.</li><li>Se puntúan las <b>notas</b>, la <b>afinación</b> y el <b>ritmo</b>. Hace falta un <b>${EX_PASS}</b>.</li><li>Busca un sitio sin ruido. Cuenta como intento en cuanto empiezas.</li></ul>
+  <button class="exgo">Empezar examen</button><button class="exno">Ahora no</button></div>`;
+  o.querySelector('.exgo').onclick=start;o.querySelector('.exno').onclick=exClose;o.querySelector('.exx').onclick=exClose};
+ async function start(){let stream;try{stream=await gum()}catch(e){toast('No tengo acceso al micrófono. Revisa el permiso del navegador.');return}
+  if(!EXS||EXS.dead){stream.getTracks().forEach(t=>t.stop());return}
+  const ac=new AudioContext();await ac.resume();EXS.stream=stream;EXS.ac=ac;const an=ac.createAnalyser();an.fftSize=4096;ac.createMediaStreamSource(stream).connect(an);
+  const spb=60/ex.bpm,T0=ac.currentTime+.4+4*spb;EXS.T0=T0;
+  for(let k=0;k<4;k++){const t=ac.currentTime+.4+k*spb,os=ac.createOscillator(),g=ac.createGain();os.frequency.value=k===0?1760:1180;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.07);os.connect(g).connect(ac.destination);os.start(t);os.stop(t+.09)}
+  const lo=Math.min(...P.notes.map(n=>n.m)),fmin=Math.max(40,440*2**((lo-69-3)/12)),buf=new Float32Array(4096),sr=ac.sampleRate/2;let counted=false;
+  const fr=EXS.frames;
+  o.innerHTML=hdr()+`<div class="exb exr"><div class="exc" id="exc">4</div><p id="exm">Prepárate…</p><div class="exbar"><i id="exbi"></i></div><button class="exno" id="exstop">Cancelar</button></div>`;
+  o.querySelector('.exx').onclick=exClose;o.querySelector('#exstop').onclick=exClose;
+  EXS.iv=setInterval(()=>{if(!EXS)return;const now=ac.currentTime-T0;an.getFloatTimeDomainData(buf);
+   if(now>-.05){const h=new Float32Array(2048);for(let i=0;i<2048;i++)h[i]=(buf[2*i]+buf[2*i+1])/2;const f=exYin(h,sr,fmin);fr.push({t:now,m:f&&f>fmin*.9&&f<1600?69+12*Math.log2(f/((window.tpState&&tpState().ref)||440)):null})}
+   const c=$('#exc'),bi=$('#exbi'),mm=$('#exm');if(!c)return;
+   if(now<0){const b=Math.ceil(-now/spb);c.textContent=String(Math.min(4,Math.max(1,b)));mm.textContent='Prepárate…'}
+   else{if(!counted){counted=true;exInit().n++;diSave()}c.textContent='♪';c.classList.add('go');mm.textContent='Toca ahora';bi.style.width=Math.min(100,now/P.total*100)+'%'}
+   if(now>P.total+.9)finish()},25)}
+ async function finish(){if(!EXS||EXS.fin)return;EXS.fin=true;clearInterval(EXS.iv);const frames=EXS.frames.slice();try{EXS.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  o.innerHTML=hdr()+`<div class="exb exr"><div class="exc spin">…</div><p>Analizando tu grabación…</p></div>`;o.querySelector('.exx').onclick=exClose;
+  const R=exAnalyze(frames,P.notes,ex.bpm),voiced=frames.filter(f=>f.m!=null).length;
+  const log=DI.exam.log;log.push({d:diYmd(new Date()),id:ex.id,k:ex.kind,p:ex.pat,b:ex.bpm,s:R.score,ok:R.pass?1:0});while(log.length>40)log.shift();
+  let before=-1;if(R.pass)before=ex.onPass?ex.onPass(R):-1;diSave();window.IB&&IB.sync();
+  const wrong=R.bad.map(b=>exWr(b)).join(', ');
+  const local=!voiced?'Casi no se ha oído nada: acerca el móvil o sube el volumen y repite.':R.pass?`Examen aprobado. ${R.into<70?'Afina un poco más las notas.':'Buena afinación.'}`:(R.acc<70?`Fallaron ${R.N-R.okN} de ${R.N} notas${wrong?` (por ejemplo ${wrong})`:''}. Estudia la escala más despacio y vuelve a intentarlo.`:'Las notas salen, pero hay que afinar y ajustar el ritmo.');
+  const view=(txt)=>{o.innerHTML=hdr()+`<div class="exb exr"><div class="exres ${R.pass?'ok':'ko'}"><small>${R.pass?'¡Aprobado!':'No aprobado'}</small><b>${R.score}</b><span>de 100 · mínimo ${EX_PASS}</span></div>
+   <div class="exg"><div><b>${R.okN}/${R.N}</b><small>notas</small></div><div><b>${R.into}%</b><small>afinación</small></div><div><b>${R.rhy}%</b><small>ritmo</small></div></div>
+   <div class="excoach"><small>Coach</small><p>${escH(txt)}</p></div>
+   <button class="exgo" id="exok">${R.pass?'Continuar':exLeft()?'Otro intento ('+exLeft()+' hoy)':'Cerrar'}</button>${R.pass||!exLeft()?'':'<button class="exno" id="exx2">Salir</button>'}</div>`;
+   o.querySelector('.exx').onclick=exClose;const x2=o.querySelector('#exx2');if(x2)x2.onclick=exClose;
+   o.querySelector('#exok').onclick=()=>{const again=!R.pass&&exLeft();exClose();if(R.pass){if(ex.after)ex.after(R,before)}else if(again)setTimeout(()=>diExam(ex),260)}};
+  view(local);
+  if(voiced){try{const f=proxySM();if(f){const q=`Eres un profesor de ${INS().c.toLowerCase()} directo y amable. Un alumno acaba de hacer un examen grabado: ${diName(ex.id)}, ${DI_PATN[ex.pat]} a ${ex.bpm} negras por minuto, para subir a ${tgt.n}. Resultado medido por la app: nota ${R.score}/100 (${R.pass?'aprobado':'no aprobado'}), notas correctas ${R.okN} de ${R.N}, afinación ${R.into}%, ritmo ${R.rhy}%${R.bad.length?`, notas falladas: ${wrong}`:''}. Escribe 2 o 3 frases en español, sin listas: qué ha ido bien, qué mejorar y un consejo concreto de estudio. No inventes datos que no estén aquí.`;
+    const r=await Promise.race([f(q),new Promise((_,j)=>setTimeout(()=>j(0),14000))]);const t=(r&&r.text||'').trim();if(t&&EXS&&!EXS.dead)view(t.slice(0,700))}}catch(e){}}}
+ intro()}
+/* examen del nivel global: una escala tuya al azar con un requisito del rango que aspiras */
+function diGlobalExam(){const g=glv()+1;if(g>6)return;if(diPoints()<GL_PTS[g]){toast('Aún te faltan '+(GL_PTS[g]-diPoints())+' puntos');return}
+ const pool=[...new Set([...(DI.col||[]),...Object.keys(DI.best||{})])].filter(id=>DI_CUR.includes(id)&&diRank(id)>=0);const ids=pool.length?pool:DI_CUR.filter(id=>(DI.col||[]).includes(id));
+ if(!ids.length)return toast('Practica alguna escala primero');
+ const id=ids[Math.floor(Math.random()*ids.length)],rq=DI_RK[g].req,[pat,bpm]=rq[Math.floor(Math.random()*rq.length)];
+ diExam({kind:'global',g,id,pat,bpm:Math.min(bpm,Math.max(60,bpm)),onPass:()=>{DI.glv=g;diSave();return g},after:()=>glRankUp(g)})}
+function glRankUp(g){const r=DI_RK[g],o=document.createElement('div');o.className='rkup rk-'+r.k;o.style.setProperty('--tint',DI_TINT[r.k]);buzz&&buzz([20,40,60]);
+ o.innerHTML=`<span class="rkrays" aria-hidden="true"></span><span class="rkglow" aria-hidden="true"></span><div class="rkin"><small>¡Nuevo nivel global!</small>${diMedal(g,true)}<h2 class="rkn rk-${r.k}">${r.n}</h2><p class="rkwhy">Has aprobado el examen de nivel.</p></div><div class="rkbtns"><button class="go">¡Vamos!</button></div>`;
+ o.querySelector('.go').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250);R.dia&&R.dia()};document.body.appendChild(o)}
+function glCard(){const g=glv(),nx=DI_RK[g+1],pts=diPoints(),l=exLeft();
+ return `<div class="glc"><div class="glh">${diMedal(g,true)}<span><small>Nivel global</small><b class="rkn rk-${g>=0?DI_RK[g].k:'none'}">${g>=0?DI_RK[g].n:'Sin nivel'}</b></span></div>
+ ${nx?`<p class="glp">${pts>=GL_PTS[g+1]?`Puedes examinarte para <b>${nx.n}</b>.`:`Para <b>${nx.n}</b> necesitas ${GL_PTS[g+1]} puntos y llevas ${pts}.`}</p>
+ <button class="glb" data-act="glex"${pts>=GL_PTS[g+1]&&l?'':' disabled'}>${l?'Examen de nivel '+nx.n:'Sin exámenes hoy'}</button><small class="gls">Exámenes de hoy: ${l}/${EX_MAX} disponibles</small>`:'<p class="glp">Has alcanzado el nivel global más alto.</p>'}</div>`}
+
+window.DIX={get DI(){return DI},glv,DI_RK,get DI_CUR(){return DI_CUR},diRank,diMedal,diName,diSave,escH,toast,redraw:()=>{if(view==='dia'&&DIT.tab==='rank')R.dia()}};
 R.dia=()=>{const el=$('#dia');const L=diToday();
  if(DIT.play){const p=DIT.play;DIT.play=null;const t=st.tempoG||st.tempos['esc:'+(st.vars.esc||'corcheas')];const r=L.res[p];if(r&&t&&!r.done)r.bpm=t;diSave()}
  const all=[...L.nw,...L.rf],n=all.filter(id=>L.res[id]&&L.res[id].done).length;
@@ -2642,6 +2756,7 @@ R.dia=()=>{const el=$('#dia');const L=diToday();
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(['tipo','tipos','key','keys','orden','rehacer'].includes(a)){diCfgAct(a,b.dataset.v);return}
   if(a==='invf'){DIT.f=b.dataset.v;const y=window.scrollY;R.dia();window.scrollTo(0,y);return}
+  if(a==='glex'){diGlobalExam();return}
   if(a==='sorpresa'){const P=diPool(),id=P[Math.floor(Math.random()*P.length)];diCollect([id]);diSave();const [sc,k]=id.split(':'),v=st.vars.esc||'corcheas',l=diHist(id).pop();st.vars.esc=v;st.cat='esc';st.key=+k;st.scale=sc;st.tempos['esc:'+v]=st.tempoG=l?l.bpm:DI_T0;save();toast(diName(id));location.hash='esc';return}
   if(a==='tgl'||a==='rst'){const f=DIT[b.dataset.f];if(a==='rst'){f.run=false;f.left=f.len;f.w10=0}else if(f.run){f.left=diLeft(f);f.run=false}else{if(f.left<=0)f.left=f.len;f.t=Date.now();f.run=true}R.dia();return}
   const row=b.closest('.dirow');if(!row)return;const id=row.dataset.id,r=diRow(id,L);
@@ -2654,14 +2769,15 @@ R.dia=()=>{const el=$('#dia');const L=diToday();
   if(a==='m')r.bpm=Math.max(30,r.bpm-DI_STEP);else if(a==='p')r.bpm=Math.min(240,r.bpm+DI_STEP);else if(a==='sug')r.bpm=+b.dataset.v;
   else if(a==='pat'){r.pat=b.dataset.v;const bb=diBest(id)[r.pat];if(bb)r.bpm=bb}
   else if(a==='r'){r.r=r.r===b.dataset.v?null:b.dataset.v;if(r.done&&r.r==='mal')toast('Valorada mal: no cuenta para el rango')}
-  else if(a==='done'){r.done=!r.done;if(r.done){DIT.open=undefined;buzz&&buzz(8);if(r.r!=='mal'){const before=diRank(id),bb=DI.best[id]=DI.best[id]||{};bb[r.pat]=Math.max(bb[r.pat]||0,r.bpm);diSave();diRankUp(id,before);window.IB&&IB.sync()}else toast('Valorada mal: se guarda el día, pero no cuenta para el rango')}}
+  else if(a==='done'){if(!r.done&&r.r!=='mal'&&diWouldRise(id,r.pat,r.bpm)){const pat=r.pat,bpm=r.bpm,bf=diRank(id);diExam({kind:'scale',id,pat,bpm,onPass:R_=>{const bb=DI.best[id]=DI.best[id]||{};bb[pat]=Math.max(bb[pat]||0,bpm);r.pat=pat;r.bpm=bpm;r.done=true;r.r=R_.score>=85?'bien':'regular';diSave();return bf},after:(R_,b0)=>{diRankUp(id,b0);window.IB&&IB.sync();R.dia()}});return}
+   r.done=!r.done;if(r.done){DIT.open=undefined;buzz&&buzz(8);if(r.r!=='mal'){const before=diRank(id),bb=DI.best[id]=DI.best[id]||{};bb[r.pat]=Math.max(bb[r.pat]||0,r.bpm);diSave();diRankUp(id,before);window.IB&&IB.sync()}else toast('Valorada mal: se guarda el día, pero no cuenta para el rango')}}
   diSave();const y=window.scrollY;R.dia();window.scrollTo(0,y)}};
 /* tarjeta de Inicio */
 function paintDia(){const el=$('#diaCard');if(!el)return;const L=diToday(),all=[...L.nw,...L.rf],n=all.filter(id=>L.res[id]&&L.res[id].done).length;
  el.querySelector('.ring').style.setProperty('--p',Math.round(n/all.length*100));el.querySelector('.ring b').textContent=n+'/'+all.length;
  el.querySelector('em').textContent=`Bloque ${L.b+1} · día ${L.k}/3 · ${L.nw.slice(0,2).map(diName).join(', ')}…`}
 
-window.diDebug={get DI(){return DI},set DI(o){DI=o},diToday,diNewBlock,diName,diYmd,DI_CUR,diPool};
+window.diDebug={get EXS(){return EXS},exNotes,exAnalyze,diExam,exInit,get DI(){return DI},set DI(o){DI=o},diToday,diNewBlock,diName,diYmd,DI_CUR,diPool};
 
 /* routing */
 const TPR={hoy:['ini'],rutina:['rut'],cronometro:['ent','cron'],metronomo:['ent','met'],afinador:['ent','afi'],notas:['ent','gen'],grabar:['gra'],audiciones:['aud'],biblioteca:['bib'],coach:['coa'],coachia:['coa'],progreso:['pro'],perfil:['per']};
