@@ -2651,7 +2651,7 @@ function diCfgAct(a,v){const c=DI.cfg;
    Se graba la escala y se analiza en el móvil (notas, afinación y ritmo). 5 intentos al día.
    scale  → hay que aprobarlo para subir el rango de esa escala
    global → sube el nivel global del jugador (hace falta tener puntos suficientes) */
-const EX_MAX=5,EX_PASS=70,GL_PTS=[5,20,50,100,200,400,800];
+const EX_MAX=999,EX_PASS=70 /* 999 = sin límite (pruebas); poner 5 para el límite diario */,GL_PTS=[5,20,50,100,200,400,800];
 const exInit=()=>{if(!DI.exam)DI.exam={d:'',n:0,log:[]};const t=diYmd(new Date());if(DI.exam.d!==t){DI.exam.d=t;DI.exam.n=0}return DI.exam};
 const exLeft=()=>Math.max(0,EX_MAX-exInit().n);
 const diPoints=()=>DI_CUR.reduce((a,id)=>{const r=diRank(id);return a+(r>=0?[1,2,4,8,16,32,64][r]:0)},0);
@@ -2694,7 +2694,7 @@ function diExam(ex){if(EXS)return;exInit();
  if(!exLeft()){toast('Hoy ya has hecho tus '+EX_MAX+' exámenes. Mañana tendrás otros '+EX_MAX);return}
  let P;try{P=exNotes(ex)}catch(e){toast('No se ha podido preparar el examen');return}
  const o=document.createElement('div');o.className='exm';document.body.appendChild(o);EXS={el:o,ex,P,frames:[]};
- const hdr=()=>`<div class="exh"><button class="exx" aria-label="Cerrar">✕</button><b>${ex.kind==='global'?'Examen de nivel global':'Examen de rango'}</b><small>Te quedan ${exLeft()} hoy</small></div>`;
+ const hdr=()=>`<div class="exh"><button class="exx" aria-label="Cerrar">✕</button><b>${ex.kind==='global'?'Examen de nivel global':'Examen de rango'}</b><small>${EX_MAX>50?'Sin límite (modo pruebas)':'Te quedan '+exLeft()+' hoy'}</small></div>`;
  const tgt=ex.kind==='global'?DI_RK[ex.g]:DI_RK[Math.min(6,diRank(ex.id)+1)];
  let svg='';try{svg=toSVG(renderScore(P.sc,Math.min(560,(innerWidth||390)-36),{fing:'off'}),PAPER,22,8)}catch(e){}
  const paint=(box,fn)=>{P.notes.forEach((n,k)=>n.ix.forEach(i=>box.querySelectorAll(`[data-i="${i}"]`).forEach(el=>fn(el,k))))};
@@ -2731,7 +2731,7 @@ function diExam(ex){if(EXS)return;exInit();
    <div class="exs paper" id="exrs">${svg}</div>${(()=>{const L=[];P.notes.forEach((n,k)=>{if(!R.flags[k])L.push(exWr(n)+' → '+(R.heard[k]==null?'—':nm(Math.round(R.heard[k])-TRI())))});return L.length?`<p class="exdet"><b>Esperada → oída</b> ${L.slice(0,8).join(' · ')}${L.length>8?' …':''}</p>`:''})()}${R.shift?`<p class="exdet">He oído tu escala ${R.shift>0?'un tono más aguda':'un tono más grave'} de lo previsto (confusión Do/Si♭); la he dado por buena.</p>`:''}<p class="exleg"><i class="okk"></i>bien <i class="bdd"></i>a repasar</p>
    <div class="exg"><div><b>${R.okN}/${R.N}</b><small>notas</small></div><div><b>${R.into}%</b><small>afinación</small></div><div><b>${R.rhy}%</b><small>ritmo</small></div></div>
    <div class="excoach"><small>Coach</small><p>${escH(txt)}</p></div>
-   <button class="exgo" id="exok">${R.pass?'Continuar':exLeft()?'Otro intento ('+exLeft()+' hoy)':'Cerrar'}</button>${R.pass||!exLeft()?'':'<button class="exno" id="exx2">Salir</button>'}</div>`;
+   <button class="exgo" id="exok">${R.pass?'Continuar':exLeft()?(EX_MAX>50?'Otro intento':'Otro intento ('+exLeft()+' hoy)'):'Cerrar'}</button>${R.pass||!exLeft()?'':'<button class="exno" id="exx2">Salir</button>'}</div>`;
    const rs=o.querySelector('#exrs');if(rs)paint(rs,(el,k)=>el.classList.add(R.flags[k]?'okn':'bdn'));
    o.querySelector('.exx').onclick=exClose;const x2=o.querySelector('#exx2');if(x2)x2.onclick=exClose;
    o.querySelector('#exok').onclick=()=>{const again=!R.pass&&exLeft();exClose();if(R.pass){if(ex.after)ex.after(R,before)}else if(again)setTimeout(()=>diExam(ex),260)}};
@@ -2751,7 +2751,7 @@ function glRankUp(g){const r=DI_RK[g],o=document.createElement('div');o.classNam
 function glCard(){const g=glv(),nx=DI_RK[g+1],pts=diPoints(),l=exLeft();
  return `<div class="glc"><div class="glh">${diMedal(g,true)}<span><small>Nivel global</small><b class="rkn rk-${g>=0?DI_RK[g].k:'none'}">${g>=0?DI_RK[g].n:'Sin nivel'}</b></span></div>
  ${nx?`<p class="glp">${pts>=GL_PTS[g+1]?`Puedes examinarte para <b>${nx.n}</b>.`:`Para <b>${nx.n}</b> necesitas ${GL_PTS[g+1]} puntos y llevas ${pts}.`}</p>
- <button class="glb" data-act="glex"${pts>=GL_PTS[g+1]&&l?'':' disabled'}>${l?'Examen de nivel '+nx.n:'Sin exámenes hoy'}</button><small class="gls">Exámenes de hoy: ${l}/${EX_MAX} disponibles</small>`:'<p class="glp">Has alcanzado el nivel global más alto.</p>'}</div>`}
+ <button class="glb" data-act="glex"${pts>=GL_PTS[g+1]&&l?'':' disabled'}>${l?'Examen de nivel '+nx.n:'Sin exámenes hoy'}</button><small class="gls">${EX_MAX>50?'Exámenes sin límite (modo pruebas)':'Exámenes de hoy: '+l+'/'+EX_MAX+' disponibles'}</small>`:'<p class="glp">Has alcanzado el nivel global más alto.</p>'}</div>`}
 
 window.DIX={get DI(){return DI},glv,DI_RK,get DI_CUR(){return DI_CUR},diRank,diMedal,diName,diSave,escH,toast,redraw:()=>{if(view==='dia'&&DIT.tab==='rank')R.dia()}};
 R.dia=()=>{const el=$('#dia');const L=diToday();
