@@ -1,4 +1,4 @@
-const CACHE = 'inbrass-v22';
+const CACHE = 'inbrass-v23'; self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(async c => { const rangos = ['madera', 'bronce', 'plata', 'oro', 'platino', 'diamante', 'cromatico'].flatMap(k => ['./img/rk/card-' + k + '.webp', './img/rk/emb-' + k + '.webp']); const sonidos = await fetch('./ingroup/samples/samples.json').then(r => r.json()).then(m => Object.entries(m).flatMap(([d, filas]) => filas.map(f => './ingroup/samples/' + d + '/' + f.m + '.mp3'))).catch(() => []); const sdk = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js'); await Promise.allSettled([...rangos, ...sonidos, ...sdk].map(u => c.add(u))); })));
 const CORE = ['./', './index.html', './manifest.webmanifest', './favicon.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable.png', './logo.png', './cuenta.js', './firebase-config.js', './ingroup-app.js', './ingroup/index.html', './ingroup/corales.js', './ingroup/partitura.js', './ingroup/samples/samples.json', './ingroup/fonts/Leland-ingroup.woff', './ingroup/fonts/Edwin-Roman.woff', './ingroup/fonts/Edwin-Bold.woff', './ingroup/fonts/Edwin-Italic.woff'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))));
@@ -12,8 +12,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   // SDK de Firebase (cuentas y ranking): se guarda para que la app abra también sin conexión
-  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
-    event.respondWith(caches.match(event.request).then(c => c || fetch(event.request).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(k => k.put(event.request, cp)); } return r; })));
+  if ((url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(caches.match(event.request).then(c => c || fetch(event.request).then(r => { if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(CACHE).then(k => k.put(event.request, cp)); } return r; })));
     return;
   }
   if (url.origin !== self.location.origin) return;
