@@ -1,7 +1,7 @@
 // In Brass para escritorio: abre la app publicada (siempre la última versión) en una ventana propia.
 const { app, BrowserWindow, session, shell, Menu } = require('electron');
 const path = require('path');
-const URL_APP = 'https://zumodepato.github.io/IN-BRASS/';
+const URL_APP = 'https://in-brass.web.app/';
 
 function create() {
   const w = new BrowserWindow({
