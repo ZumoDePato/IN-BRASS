@@ -1,0 +1,28 @@
+name: Publicar en Firebase Hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar clave
+        id: k
+        env:
+          T: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "Falta el secreto FIREBASE_TOKEN: no se publica en Firebase."; echo "go=no" >> $GITHUB_OUTPUT; else echo "go=si" >> $GITHUB_OUTPUT; fi
+      - name: Preparar web
+        if: steps.k.outputs.go == 'si'
+        run: |
+          mkdir -p hosting
+          cp index.html manifest.webmanifest sw.js *.png *.js hosting/
+          cp -r img fonts hosting/ 2>/dev/null || true
+          mkdir -p hosting/ingroup && cp -r ingroup/*.html ingroup/*.js ingroup/*.png ingroup/*.svg ingroup/fonts ingroup/samples hosting/ingroup/
+      - name: Publicar
+        if: steps.k.outputs.go == 'si'
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: npx --yes firebase-tools@13 deploy --only hosting --project in-brass --non-interactive
