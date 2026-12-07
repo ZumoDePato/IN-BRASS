@@ -651,6 +651,15 @@ html.ibLocked,html.ibLocked body{overflow:hidden}
 .rkst{position:absolute;color:#fff;text-shadow:0 0 8px #fff,0 0 16px var(--tint);animation:rkstar 1.8s ease-in-out infinite}
 .rkin{position:relative;animation:rkpop .55s cubic-bezier(.2,1.4,.4,1)}.rkin>small{font-size:12px;letter-spacing:.24em;font-weight:800;color:var(--tint);text-transform:uppercase}
 .rkin>.med{width:150px;height:150px;margin:30px auto 0;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--tint) 70%,transparent))}.rkin>.med i{font-size:38px}
+.med.im{clip-path:none;background:var(--im) center/118% no-repeat;border-radius:22%;-webkit-mask:radial-gradient(closest-side,#000 78%,transparent);mask:radial-gradient(closest-side,#000 78%,transparent);animation:none}
+.med.im::before,.med.im::after{display:none}.med.im i{display:none}
+.rkcard{position:relative;width:min(220px,52vw);aspect-ratio:384/580;margin:22px auto 0;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tint) 70%,transparent),0 0 50px -6px color-mix(in srgb,var(--tint) 75%,transparent);animation:rkfloat 4s ease-in-out infinite}
+.rkcard img{display:block;width:100%;height:100%;object-fit:cover}
+.rkcard::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.35) 50%,transparent 58%);animation:rksweep 3.2s ease-in-out infinite}
+.rksp i{position:absolute;bottom:30%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--tint);opacity:0;animation:rkrise 4s linear infinite}
+.rksp i:nth-child(1){left:18%}.rksp i:nth-child(2){left:32%;animation-delay:.6s}.rksp i:nth-child(3){left:48%;animation-delay:1.3s}.rksp i:nth-child(4){left:62%;animation-delay:2s}.rksp i:nth-child(5){left:78%;animation-delay:2.6s}.rksp i:nth-child(6){left:26%;animation-delay:3.1s}.rksp i:nth-child(7){left:70%;animation-delay:3.6s}
+@keyframes rkfloat{50%{transform:translateY(-6px)}}@keyframes rkrise{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(-180px)}}
+@media(max-height:700px){.rkcard{width:150px;margin-top:12px}}
 .rkin h2{margin:30px 0 0;font-size:44px;letter-spacing:-.03em;line-height:1}.rkname{margin:10px 0 0}.rkname .rkn{font-size:21px}.rkwhy{margin:6px 0 0;color:#9a9aa2;font-size:14px}
 .rkladder{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:22px}.rkladder .med{width:26px;height:26px}.rkladder .med i{font-size:7px}.rkladder>span{width:8px;height:2px;background:#3a3a40}.rkladder>span.on{background:var(--tint)}.rkladder .med.rk-none{--g:#2a2a2e}
 .rknext{display:flex;align-items:center;gap:12px;margin:22px auto 0;max-width:340px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-align:left;font-size:13.5px;line-height:1.4;color:#cfcfd4}.rknext .med{width:34px;height:34px}
@@ -2549,7 +2558,7 @@ function diNext(id){const i=diRank(id),nx=DI_RK[i+1];if(!nx)return null;const b=
  const pr=reqs.reduce((a,r)=>a+Math.max(0,Math.min(1,(r.v-base)/(r.t-base))),0)/reqs.length;return {rk:nx,i:i+1,reqs,pr}}
 /* lo que conviene tocar para subir: la primera variante que falta del siguiente rango */
 function diGoal(id){const n=diNext(id);if(!n)return null;const r=n.reqs.find(x=>!x.ok);return r?{...r,rk:n.rk}:null}
-function diMedal(i,big){const r=DI_RK[i];return `<em class="med rk-${r?r.k:'none'}${big?' mbig':''}" aria-hidden="true"><i>${r?DI_ROM[i]:'?'}</i></em>`}
+function diMedal(i,big){const r=DI_RK[i];return `<em class="med rk-${r?r.k:'none'}${r?' im':''}${big?' mbig':''}" aria-hidden="true"${r?` style="--im:url(img/rk/emb-${r.k}.webp)"`:''}><i>${r?DI_ROM[i]:'?'}</i></em>`}
 const DI_ROM=['I','II','III','IV','V','VI','VII'],DI_TINT={madera:'#c08a52',bronce:'#e7a86d',plata:'#e8ecf0',oro:'#ffd770',platino:'#dbe8ee',diamante:'#a7f0ff',cromatico:'#c9b8ff'};
 const diPS=p=>p==='n'?'Normal':p.slice(1)+'.ªs';
 const diRkName=(id,i)=>`<b class="rkn rk-${i>=0?DI_RK[i].k:'none'}" data-t="${escH(diName(id))}">${escH(diName(id))}</b>`;
@@ -2560,7 +2569,7 @@ if((DI.rkv||0)<2){DI.best={};delete DI.glv;delete DI.exam;DI.rkv=2;diSave()}
 function diRankUp(id,before){const a=diRank(id);if(a<=before)return;const r=DI_RK[a],nx=DI_RK[a+1];buzz&&buzz([20,40,60]);
  const o=document.createElement('div');o.className='rkup rk-'+r.k;o.style.setProperty('--tint',DI_TINT[r.k]);
  o.innerHTML=`<span class="rkrays" aria-hidden="true"></span><span class="rkglow" aria-hidden="true"></span>${[[16,23,18,0],[78,27,13,.5],[24,46,11,1],[74,48,20,.3],[49,18,10,1.3]].map(([x,y,f,d])=>`<span class="rkst" aria-hidden="true" style="left:${x}%;top:${y}%;font-size:${f}px;animation-delay:${d}s">✦</span>`).join('')}
- <div class="rkin"><small>¡Nuevo rango!</small>${diMedal(a,true)}<h2 class="rkn rk-${r.k}">${r.n}</h2><p class="rkname"><b class="rkn rk-${r.k}">${escH(diName(id))}</b></p>
+ <div class="rkin"><small>¡Nuevo rango!</small><div class="rkcard"><img src="img/rk/card-${r.k}.webp" alt=""><span class="rksp" aria-hidden="true">${'<i></i>'.repeat(7)}</span></div><h2 class="rkn rk-${r.k}">${r.n}</h2><p class="rkname"><b class="rkn rk-${r.k}">${escH(diName(id))}</b></p>
  <p class="rkwhy">${cap(r.req.map(([p])=>DI_PATN[p]).join(' y '))} a ♩ ${r.req[0][1]} · ¡conseguido!</p>
  <div class="rkladder">${DI_RK.map((x,i)=>(i?`<span class="${i<=a?'on':''}"></span>`:'')+(i<=a?diMedal(i):`<em class="med rk-none"><i>${DI_ROM[i]}</i></em>`)).join('')}</div>
  ${nx?`<div class="rknext">${diMedal(a+1)}<span>Siguiente: <b class="rkn rk-${nx.k}">${nx.n}</b><br>${nx.req.length>2?'De cuartas a octavas':cap(nx.req.map(([p])=>DI_PATN[p]).join(' y '))}, a ♩ ${nx.req[0][1]}</span></div>`:'<div class="rknext"><span>Has llegado al rango más alto con esta escala.</span></div>'}</div>
@@ -2842,7 +2851,7 @@ function paintDia(){const el=$('#diaCard');if(!el)return;const L=diToday(),all=[
  el.querySelector('em').textContent=`Bloque ${L.b+1} · día ${L.k}/3 · ${L.nw.slice(0,2).map(diName).join(', ')}…`}
 
 IBT.onSync=()=>{try{paintDia();if(view==='dia'&&DIT.tab==='hoy'){const L=DI.days[DI.days.length-1];if(L&&L.d!==diYmd(diNow()))R.dia();else{const i=document.querySelector('#dia .dinx i');if(i){i.textContent='Hora de la nube';i.className='on'}}}}catch(e){}};
-window.diDebug={get EXS(){return EXS},exNotes,exAnalyze,diExam,exInit,get DI(){return DI},set DI(o){DI=o},diToday,diNewBlock,diName,diYmd,DI_CUR,diPool};
+window.diDebug={diRankUp,get EXS(){return EXS},exNotes,exAnalyze,diExam,exInit,get DI(){return DI},set DI(o){DI=o},diToday,diNewBlock,diName,diYmd,DI_CUR,diPool};
 
 /* routing */
 const TPR={hoy:['ini'],rutina:['rut'],cronometro:['ent','cron'],metronomo:['ent','met'],afinador:['ent','afi'],notas:['ent','gen'],grabar:['gra'],audiciones:['aud'],biblioteca:['bib'],coach:['coa'],coachia:['coa'],progreso:['pro'],perfil:['per']};
