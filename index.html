@@ -315,7 +315,7 @@ body.hasTabs main.view{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @keyframes expulse{50%{transform:scale(1.06)}}
 .exbar{width:100%;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.exbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s linear}
 .exres{display:grid;gap:2px;justify-items:center}.exres small{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.exres b{font:800 84px/1 Manrope,system-ui,sans-serif}.exres span{color:var(--soft);font-size:14px}.exres.ok small,.exres.ok b{color:var(--gr,#3ecf8e)}.exres.ko small,.exres.ko b{color:var(--rd,#ff6b6b)}
-.exg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.exg div{background:var(--chip);border-radius:14px;padding:12px 6px}.exg b{display:block;font-size:20px;font-weight:800}.exg small{color:var(--soft);font-size:12px}
+.exg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.exg div{background:var(--chip);border-radius:14px;padding:12px 6px}.exg b{display:block;font-size:20px;font-weight:800}.exg small{color:var(--soft);font-size:12px}
 .excoach{width:100%;text-align:left;background:var(--accSoft);border-radius:16px;padding:14px 16px}.excoach small{color:var(--acc);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}.excoach p{margin:6px 0 0;line-height:1.5;font-size:15px}
 .glc{border:1px solid var(--line);background:var(--chip);border-radius:20px;padding:14px 16px;margin:0 0 16px;display:grid;gap:8px}.glh{display:flex;align-items:center;gap:12px}.glh small{display:block;color:var(--soft);font-size:12px}.glh b{font-size:20px}
 .glp{margin:0;font-size:14px;color:var(--soft)}.glp b{color:var(--ink)}.glb{min-height:46px;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:800}.glb:disabled{opacity:.45}.gls{color:var(--soft);font-size:12px}
@@ -2708,7 +2708,7 @@ function diCfgAct(a,v){const c=DI.cfg;
    Se graba la escala y se analiza en el móvil (notas, afinación y ritmo). 5 intentos al día.
    scale  → hay que aprobarlo para subir el rango de esa escala
    global → sube el nivel global del jugador (hace falta tener puntos suficientes) */
-const EX_MAX=999,EX_PASS=90 /* 999 = sin límite (pruebas); poner 5 para el límite diario */,GL_PTS=[5,20,50,100,200,400,800];
+const EX_MAX=999,EX_PASS=90,EX_MISS=1,EX_CENTS=30 /* 999 = sin límite (pruebas); poner 5 para el límite diario */,GL_PTS=[5,20,50,100,200,400,800];
 const exInit=()=>{if(!DI.exam)DI.exam={d:'',n:0,log:[]};const t=diYmd(new Date());if(DI.exam.d!==t){DI.exam.d=t;DI.exam.n=0}return DI.exam};
 const exLeft=()=>Math.max(0,EX_MAX-exInit().n);
 const diPoints=()=>DI_CUR.reduce((a,id)=>{const r=diRank(id);return a+(r>=0?[1,2,4,8,16,32,64][r]:0)},0);
@@ -2736,14 +2736,19 @@ function exAnalyze(frames,notes,bpm,inst){const spb=60/bpm,N=notes.length;
  let best=-1e9,bo=0,bs=0;
  for(const sh of SH)for(let off=-.5;off<=.9001;off+=.025){let c=0;for(const n of notes){const m=med(n,off);if(m!=null&&Math.abs(dist(m,n.m+sh))<=.6)c++}
   const sc=c-(sh?1.5:0);if(sc>best||(sc===best&&Math.abs(off)<Math.abs(bo))){best=sc;bo=off;bs=sh}}
- let okN=0,sumC=0,sumR=0,rN=0,oct=0;const bad=[],flags=[],heard=[];
+ let okN=0,sumC=0,sumR=0,rN=0,oct=0,sumS=0,sN=0;const bad=[],flags=[],heard=[],why=[];
+ /* sonido de cada nota: parte de la ventana con tono detectado y estabilidad (desviación típica en cents) */
+ const snd=(n,off)=>{const d=n.t1-n.t0,a=n.t0+off+d*.22,b=n.t1+off-d*.08,all=frames.filter(f=>f.t>=a&&f.t<=b);if(!all.length)return{vf:0,sd:99};const v=all.filter(f=>f.m!=null),vf=v.length/all.length;if(v.length<2)return{vf,sd:99};const md=exMed(v.map(f=>f.m)),c=v.map(f=>(f.m-md)*100).filter(x=>Math.abs(x)<80),mu=c.reduce((p,q)=>p+q,0)/(c.length||1),sd=Math.sqrt(c.reduce((p,q)=>p+(q-mu)*(q-mu),0)/(c.length||1));return{vf,sd}};
  for(const n of notes){const m=med(n,bo);let ok=false;heard.push(m);
-  if(m!=null){const dev=dist(m,n.m+bs)*100;if(Math.abs(dev)<=60){ok=true;okN++;sumC+=Math.max(0,1-Math.max(0,Math.abs(dev)-10)/30);if(Math.abs(Math.round((m-n.m-bs)/12))>=1)oct++}else bad.push({w:n.w,got:m})}else bad.push({w:n.w,got:null});
+  if(m!=null){const dev=dist(m,n.m+bs)*100,q=snd(n,bo),sq=Math.max(0,Math.min(1,(q.vf-.55)/.35))*Math.max(0,Math.min(1,1-(q.sd-8)/22));
+   if(Math.abs(dev)>EX_CENTS){bad.push({w:n.w,got:m});why.push(Math.abs(dev)<=60?'afin':'nota')}
+   else if(q.vf<.55||q.sd>30){bad.push({w:n.w,got:m});why.push('son')}
+   else{ok=true;okN++;sumC+=Math.max(0,1-Math.max(0,Math.abs(dev)-5)/(EX_CENTS-5));sumS+=sq;sN++;if(Math.abs(Math.round((m-n.m-bs)/12))>=1)oct++}}else{bad.push({w:n.w,got:null});why.push('nada')}
   flags.push(ok);
   if(ok){const a=n.t0+bo-.3*spb,b=n.t0+bo+.6*spb,f0=frames.find(f=>f.t>=a&&f.t<=b&&f.m!=null&&Math.abs(dist(f.m,n.m+bs))<=.6);if(f0){const e=Math.abs(f0.t-(n.t0+bo));sumR+=1-Math.min(1,Math.max(0,e-.18*spb)/(.4*spb));rN++}}}
  const acc=N?okN/N:0,into=okN?sumC/okN:0,off=Math.abs(bo),rhy=(rN?sumR/rN:0)*Math.max(0,1-Math.max(0,off-.15)/(.6*spb));
- const score=Math.round(100*(.55*acc+.25*into+.20*rhy));
- return{flags,heard,shift:bs,oct,score,acc:Math.round(acc*100),okN,N,into:Math.round(into*100),rhy:Math.round(rhy*100),off:Math.round(bo*1000),bad:bad.slice(0,6),pass:score>=EX_PASS&&acc>=.7&&into>=.5}}
+ const son=sN?sumS/sN:0,miss=N-okN,score=Math.round(100*(.45*acc+.25*into+.15*rhy+.15*son));
+ return{flags,heard,shift:bs,oct,score,acc:Math.round(acc*100),okN,N,miss,why,into:Math.round(into*100),rhy:Math.round(rhy*100),son:Math.round(son*100),off:Math.round(bo*1000),bad:bad.slice(0,6),pass:score>=EX_PASS&&miss<=EX_MISS&&into>=.75&&son>=.7}}
 let EXS=null;
 function exClose(){if(!EXS)return;EXS.dead=true;clearInterval(EXS.iv);clearTimeout(EXS.to);try{EXS.stream&&EXS.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{EXS.ac&&EXS.ac.close()}catch(e){}const o=EXS.el;EXS=null;o.classList.add('out');setTimeout(()=>o.remove(),200)}
 const exWr=n=>{try{const m=midiOf(n.w);return nm(m-TRI()+0)}catch(e){return '?'}};
@@ -2758,7 +2763,7 @@ function diExam(ex){if(!navigator.onLine){toast('Los exámenes necesitan conexi�
  const intro=()=>{
   o.innerHTML=hdr()+`<div class="exb"><div class="exk">${diMedal(DI_RK.indexOf(tgt),true)}<h2>${escH(diName(ex.id))}</h2><p>${cap(DI_PATN[ex.pat])} a ♩ ${ex.bpm} · para <b class="rkn rk-${tgt.k}">${tgt.n}</b></p></div>
   <div class="exs paper">${svg}</div>
-  <ul class="exl"><li>Habrá <b>4 clics</b> de entrada y después toca la escala <b>sin parar</b>, a tempo.</li><li>Se puntúan las <b>notas</b>, la <b>afinación</b> y el <b>ritmo</b>. Hace falta un <b>${EX_PASS}</b>.</li><li>Busca un sitio sin ruido. Cuenta como intento en cuanto empiezas.</li></ul>
+  <ul class="exl"><li>Habrá <b>4 clics</b> de entrada y después toca la escala <b>sin parar</b>, a tempo.</li><li>Se puntúan las <b>notas</b>, la <b>afinación</b>, el <b>sonido</b> y el <b>ritmo</b>. Hace falta un <b>${EX_PASS}</b> y fallar como mucho <b>1 nota</b>: una nota a más de ${EX_CENTS} cents, cortada o que oscila cuenta como fallada.</li><li>Busca un sitio sin ruido. Cuenta como intento en cuanto empiezas.</li></ul>
   <button class="exgo">Empezar examen</button><button class="exno">Ahora no</button></div>`;
   o.querySelector('.exgo').onclick=start;o.querySelector('.exno').onclick=exClose;o.querySelector('.exx').onclick=exClose};
  async function start(){let stream;try{stream=await gum()}catch(e){toast('No tengo acceso al micrófono. Revisa el permiso del navegador.');return}
@@ -2783,10 +2788,10 @@ function diExam(ex){if(!navigator.onLine){toast('Los exámenes necesitan conexi�
   const log=DI.exam.log;log.push({d:diYmd(new Date()),id:ex.id,k:ex.kind,p:ex.pat,b:ex.bpm,s:R.score,ok:R.pass?1:0});while(log.length>40)log.shift();
   let before=-1;if(R.pass)before=ex.onPass?ex.onPass(R):-1;diSave();window.IB&&IB.sync();
   const wrong=R.bad.map(b=>exWr(b)).join(', ');
-  const local=!voiced?'Casi no se ha oído nada: acerca el móvil o sube el volumen y repite.':R.pass?`Examen aprobado. ${R.into<70?'Afina un poco más las notas.':'Buena afinación.'}`:(R.acc<70?`Fallaron ${R.N-R.okN} de ${R.N} notas${wrong?` (por ejemplo ${wrong})`:''}. Estudia la escala más despacio y vuelve a intentarlo.`:'Las notas salen, pero hay que afinar y ajustar el ritmo.');
+  const local=!voiced?'Casi no se ha oído nada: acerca el móvil o sube el volumen y repite.':R.pass?`Examen aprobado. ${R.into<85?'Afina un poco más las notas.':'Buena afinación.'}`:R.miss>EX_MISS?(()=>{const c=k=>R.why.filter(x=>x===k).length,na=c('nota')+c('nada'),af=c('afin'),so=c('son');return `Has fallado ${R.miss} notas y solo se permite ${EX_MISS}`+(wrong&&na?` (por ejemplo ${wrong})`:'')+'. '+[na?`${na} equivocada${na>1?'s':''} o sin sonar`:'',af?`${af} desafinada${af>1?'s':''} (más de ${EX_CENTS} cents)`:'',so?`${so} con sonido inestable o cortado`:''].filter(Boolean).join(', ')+'.'})():R.into<75?'Las notas salen, pero la afinación no llega: centra cada nota con el afinador.':R.son<70?'Las notas salen, pero el sonido oscila: busca notas más estables y sostenidas.':'Las notas salen, pero hay que ajustar el ritmo.';
   const view=(txt)=>{o.innerHTML=hdr()+`<div class="exb exr"><div class="exres ${R.pass?'ok':'ko'}"><small>${R.pass?'¡Aprobado!':'No aprobado'}</small><b>${R.score}</b><span>de 100 · mínimo ${EX_PASS}</span></div>
    <div class="exs paper" id="exrs">${svg}</div>${(()=>{const L=[];P.notes.forEach((n,k)=>{if(!R.flags[k])L.push(exWr(n)+' → '+(R.heard[k]==null?'—':nm(Math.round(R.heard[k])-TRI())))});return L.length?`<p class="exdet"><b>Esperada → oída</b> ${L.slice(0,8).join(' · ')}${L.length>8?' …':''}</p>`:''})()}${R.shift?`<p class="exdet">He oído tu escala ${R.shift>0?'un tono más aguda':'un tono más grave'} de lo previsto (confusión Do/Si♭); la he dado por buena.</p>`:''}<p class="exleg"><i class="okk"></i>bien <i class="bdd"></i>a repasar</p>
-   <div class="exg"><div><b>${R.okN}/${R.N}</b><small>notas</small></div><div><b>${R.into}%</b><small>afinación</small></div><div><b>${R.rhy}%</b><small>ritmo</small></div></div>
+   <div class="exg"><div><b>${R.okN}/${R.N}</b><small>notas</small></div><div><b>${R.into}%</b><small>afinación</small></div><div><b>${R.son}%</b><small>sonido</small></div><div><b>${R.rhy}%</b><small>ritmo</small></div></div>
    <div class="excoach"><small>Coach</small><p>${escH(txt)}</p></div>
    <button class="exgo" id="exok">${R.pass?'Continuar':exLeft()?(EX_MAX>50?'Otro intento':'Otro intento ('+exLeft()+' hoy)'):'Cerrar'}</button>${R.pass||!exLeft()?'':'<button class="exno" id="exx2">Salir</button>'}</div>`;
    const rs=o.querySelector('#exrs');if(rs)paint(rs,(el,k)=>el.classList.add(R.flags[k]?'okn':'bdn'));
