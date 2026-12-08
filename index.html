@@ -657,6 +657,44 @@ html.ibLocked,html.ibLocked body{overflow:hidden}
 .rkin>.med{width:150px;height:150px;margin:30px auto 0;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--tint) 70%,transparent))}.rkin>.med i{font-size:38px}
 .med.im{clip-path:none;background:var(--im) center/contain no-repeat;animation:none}
 .med.im::before,.med.im::after{display:none}.med.im i{display:none}
+/* ambiente de cada rango en las medallas grandes */
+.med.im{--gl:rgba(0,0,0,.45)}
+.med.im.mbig{background:none;filter:none!important;isolation:isolate;overflow:visible}
+.med.im.mbig::after{display:block!important;content:"";position:absolute;inset:0;z-index:1;background:var(--im) center/contain no-repeat;filter:drop-shadow(0 0 7px var(--gl));animation:none;transform:none}
+.med.im.mbig::before{display:block!important;content:"";position:absolute;inset:-48%;z-index:0;border-radius:50%;clip-path:none;box-shadow:none;
+ background:radial-gradient(closest-side,var(--hl),transparent 72%),repeating-conic-gradient(from 0deg,var(--ry) 0 5deg,transparent 5deg 30deg);
+ -webkit-mask:radial-gradient(closest-side,#000 35%,transparent 92%);mask:radial-gradient(closest-side,#000 35%,transparent 92%);animation:rkrot var(--rs,30s) linear infinite}
+.med.im.mbig i{display:block!important;position:absolute;inset:-26%;z-index:2;font-size:0!important;pointer-events:none;text-shadow:none;
+ background:radial-gradient(circle at 12% 30%,var(--sp) 0 1.2px,transparent 2.2px),radial-gradient(circle at 86% 22%,var(--sp) 0 1px,transparent 2px),radial-gradient(circle at 78% 84%,var(--sp) 0 1.3px,transparent 2.4px),radial-gradient(circle at 22% 80%,var(--sp) 0 .9px,transparent 1.9px);
+ animation:rktw 2.6s ease-in-out infinite}
+.med.im.mbig i::before,.med.im.mbig i::after{content:"✦";position:absolute;font-size:var(--ss,11px);line-height:1;color:#fff;text-shadow:0 0 6px #fff,0 0 12px var(--gl);opacity:0;animation:rkstar 2.4s ease-in-out infinite}
+.med.im.mbig i::before{left:8%;top:10%}.med.im.mbig i::after{right:6%;bottom:16%;animation-delay:1.2s;font-size:calc(var(--ss,11px)*.75)}
+.rkin>.med.im.mbig{--ss:20px}.inv.feat .med.im.mbig{--ss:14px}
+.med.im.rk-madera{--gl:rgba(140,210,80,.5);--hl:rgba(120,200,80,.28);--ry:transparent;--sp:rgba(210,255,150,.9)}
+.med.im.rk-madera i::before,.med.im.rk-madera i::after{display:none}
+.med.im.rk-madera i{animation:rkfloat 3.6s ease-in-out infinite}
+.med.im.rk-bronce{--gl:rgba(255,140,60,.5);--hl:rgba(255,140,60,.3);--ry:rgba(255,170,100,.12);--rs:40s;--sp:rgba(255,210,170,.9)}
+.med.im.rk-bronce i::after{display:none}
+.med.im.rk-plata{--gl:rgba(235,240,248,.45);--hl:rgba(230,236,244,.26);--ry:rgba(255,255,255,.14);--rs:32s;--sp:#fff}
+.med.im.rk-plata i::after{display:none}
+.med.im.rk-oro{--gl:rgba(255,200,60,.6);--hl:rgba(255,200,60,.36);--ry:rgba(255,215,110,.24);--rs:22s;--sp:#fff2c2}
+.med.im.rk-platino{--gl:rgba(80,235,245,.6);--hl:rgba(80,235,245,.34);--ry:rgba(170,245,255,.24);--rs:20s;--sp:#e6fdff}
+.med.im.rk-diamante{--gl:rgba(90,140,255,.65);--hl:rgba(90,140,255,.42);--ry:rgba(160,200,255,.3);--rs:16s;--sp:#fff}
+.med.im.rk-cromatico{--gl:rgba(210,120,255,.65);--hl:rgba(200,120,255,.4);--ry:transparent;--rs:12s;--sp:#fff}
+.med.im.rk-cromatico.mbig::before{background:radial-gradient(closest-side,var(--hl),transparent 72%),repeating-conic-gradient(from 0deg,#ff5e7e66 0 5deg,transparent 5deg 15deg,#ffe66d66 15deg 20deg,transparent 20deg 30deg,#5cf2a566 30deg 35deg,transparent 35deg 45deg,#4dc9ff66 45deg 50deg,transparent 50deg 60deg,#9b7bff66 60deg 65deg,transparent 65deg 75deg,#ff5ec466 75deg 80deg,transparent 80deg 90deg)}
+.med.im.rk-cromatico.mbig::after{animation:rkhh 6s linear infinite}
+@keyframes rkhh{to{filter:drop-shadow(0 0 7px var(--gl)) hue-rotate(360deg)}}
+/* luz de ambiente en las tarjetas del inventario */
+.inv.rk-madera{background:radial-gradient(90% 80% at 0% 0%,rgba(120,200,80,.10),transparent 60%),var(--chip)}
+.inv.rk-bronce{background:radial-gradient(90% 80% at 0% 0%,rgba(255,140,60,.12),transparent 60%),var(--chip)}
+.inv.rk-plata{background:radial-gradient(90% 80% at 0% 0%,rgba(230,236,244,.10),transparent 60%),var(--chip)}
+.inv.rk-oro{background:radial-gradient(90% 80% at 0% 0%,rgba(255,200,60,.14),transparent 60%),var(--chip)}
+.inv.rk-platino{background:radial-gradient(90% 80% at 0% 0%,rgba(80,235,245,.13),transparent 60%),var(--chip)}
+.inv.rk-diamante{background:radial-gradient(90% 80% at 0% 0%,rgba(90,140,255,.16),transparent 60%),radial-gradient(80% 70% at 100% 100%,rgba(104,208,255,.08),transparent 60%),var(--chip)}
+.inv.rk-cromatico{background:radial-gradient(90% 80% at 0% 0%,rgba(200,120,255,.18),transparent 60%),radial-gradient(80% 70% at 100% 100%,rgba(77,201,255,.12),transparent 60%),var(--chip)}
+.inv.sm{background:var(--chip)}
+@media (prefers-reduced-motion:reduce){.med.im.mbig::before,.med.im.mbig::after,.med.im.mbig i,.med.im.mbig i::before,.med.im.mbig i::after{animation:none!important}.med.im.mbig i::before,.med.im.mbig i::after{opacity:.8}}
+
 .rkcard{position:relative;width:min(220px,52vw);aspect-ratio:384/580;margin:22px auto 0;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tint) 70%,transparent),0 0 50px -6px color-mix(in srgb,var(--tint) 75%,transparent);animation:rkfloat 4s ease-in-out infinite}
 .rkcard img{display:block;width:100%;height:100%;object-fit:cover}
 .rkcard::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.35) 50%,transparent 58%);animation:rksweep 3.2s ease-in-out infinite}
