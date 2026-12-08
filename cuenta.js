@@ -72,6 +72,14 @@ async function igBoard(mode) {
   }
   return { rows, me, uid: user && user.uid };
 }
+/* ranking global de Ingroup: suma de tu mejor partida en cada juego */
+async function igBoardAll() {
+  if (!db) return null;
+  const s = await ff.getDocs(ff.query(ff.collection(db, 'igscores'), ff.limit(1000)));
+  const all = s.docs.map(d => { const b = d.data().best || {}; return { uid: d.id, name: d.data().name, by: b, s: IGM.reduce((a, k) => a + (+b[k] || 0), 0) }; }).filter(r => r.s > 0).sort((a, b) => b.s - a.s);
+  const uid = user && user.uid, i = uid ? all.findIndex(r => r.uid === uid) : -1;
+  return { rows: all.slice(0, 50), me: i >= 0 ? i + 1 : null, mine: i >= 0 ? all[i] : null, uid, n: all.length };
+}
 const sDoc = () => ff.doc(db, 'saves', user.uid), pDoc = () => ff.doc(db, 'players', user.uid);
 
 async function pushRank() {
@@ -353,6 +361,6 @@ async function boot() {
   fa.onAuthStateChanged(auth, u => onUser(u).catch(e => { console.warn(e); if (u && LS.get('ib_uid') === u.uid) start(); }));
 }
 
-window.IB = { igBoard, render, sync, logout, info: () => user && prof ? { name: prof.name, email: user.email || '' } : null };
+window.IB = { igBoard, igBoardAll, render, sync, logout, info: () => user && prof ? { name: prof.name, email: user.email || '' } : null };
 boot();
 X.redraw();

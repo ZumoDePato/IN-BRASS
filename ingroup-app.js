@@ -327,15 +327,17 @@ function board(k){try{return JSON.parse(localStorage.getItem('ingroup-sb-'+k))||
 function saveScore(k,sc,det){if(!sc)return false;const b=board(k),best=b[0]?b[0].s:0;b.push({s:sc,d:det,t:Date.now()});b.sort((x,y)=>y.s-x.s);
   try{localStorage.setItem('ingroup-sb-'+k,JSON.stringify(b.slice(0,10)))}catch(e){}try{window.IB&&IB.sync&&IB.sync()}catch(e){}return sc>best}
 let rSel=0,rRank=false;
-function rWorld(){const[k]=MODES[rSel],L=$('#rList'),H=$('#rHint');const IBx=window.IB;
-  if(!IBx||!IBx.igBoard){L.innerHTML='<li class="empty">El ranking necesita tu cuenta de In Brass.</li>';return}
-  L.innerHTML='<li class="empty">Cargando ranking…</li>';H.textContent='Se actualiza al terminar cada partida. Con el modo oculto no apareces.';
-  IBx.igBoard(k).then(r=>{if(!rRank||MODES[rSel][0]!==k)return;
-    if(!r||!r.rows.length){L.innerHTML='<li class="empty">Aún nadie ha jugado este modo. ¡Sé el primero!</li>';return}
-    const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    L.innerHTML=r.rows.map((e,i)=>`<li class="${i<3?'m'+i:''}${e.uid===r.uid?' me':''}"><span class="rk">${i+1}</span><span class="rs">${e.s.toLocaleString('es-ES')}</span><span class="rd">${esc(e.name)}${e.uid===r.uid?' · tú':''}</span><span class="rt"></span></li>`).join('')+(r.me&&r.me>r.rows.length?`<li class="me"><span class="rk">${r.me}</span><span class="rs">${(board(k)[0]||{s:0}).s.toLocaleString('es-ES')}</span><span class="rd">Tú</span><span class="rt"></span></li>`:'')
+function rWorld(){const L=$('#rList'),H=$('#rHint');const IBx=window.IB;
+  if(!IBx||!IBx.igBoardAll){L.innerHTML='<li class="empty">El ranking necesita tu cuenta de In Brass.</li>';return}
+  L.innerHTML='<li class="empty">Cargando ranking…</li>';H.textContent='Cuenta la suma de tu mejor partida en cada juego (Intervalos, Afinar nota, Construir acorde y Embocadura). Se actualiza al terminar cada partida. Con el modo oculto no apareces.';
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const by=b=>MODES.filter(([k])=>b[k]).map(([k,n])=>`${n} ${(+b[k]).toLocaleString('es-ES')}`).join(' · ');
+  const row=(e,i,me)=>`<li class="${i<3?'m'+i:''}${me?' me':''}"><span class="rk">${i+1}</span><span class="rs">${e.s.toLocaleString('es-ES')}</span><span class="rd">${esc(e.name)}${me?' · tú':''}<small style="display:block;opacity:.6;font-size:11px;margin-top:2px">${by(e.by)}</small></span><span class="rt"></span></li>`;
+  IBx.igBoardAll().then(r=>{if(!rRank)return;
+    if(!r||!r.rows.length){L.innerHTML='<li class="empty">Aún nadie tiene puntos. Juega cualquier juego y entra en el ranking.</li>';return}
+    L.innerHTML=r.rows.map((e,i)=>row(e,i,e.uid===r.uid)).join('')+(r.me&&r.me>r.rows.length?row(r.mine,r.me-1,true):'')
   }).catch(()=>{if(rRank)L.innerHTML='<li class="empty">No se ha podido cargar el ranking. Revisa la conexión.</li>'})}
-function rRender(){if(rRank){$('#rTot').textContent=MODES.reduce((a,[m])=>a+board(m).length,0);return rWorld()}
+function rRender(){$('#rTabs').style.display=rRank?'none':'';if(rRank){$('#rTot').textContent=MODES.reduce((a,[m])=>a+board(m).length,0);return rWorld()}
   $('#rHint').textContent='Se guardan en este dispositivo.';const[k,,go]=MODES[rSel],b=board(k);$('#rTot').textContent=MODES.reduce((a,[m])=>a+board(m).length,0);
   $('#rList').innerHTML=b.length?b.map((e,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i+1}</span><span class="rs">${e.s.toLocaleString('es-ES')}</span><span class="rd">${e.d||''}</span><span class="rt">${new Date(e.t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span></li>`).join('')
     :`<li class="empty">Aún no hay partidas en este modo.<button class="pri" data-to="${go}">Jugar ahora</button></li>`;
@@ -367,6 +369,8 @@ $('#mQuit').onclick=e=>{if(e.target.id==='mQuit')$('#qStay').click()};
 IGR.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mQuit').classList.contains('on'))$('#qStay').click()});
 function show(v){resetAll();curV=v;
   IGR.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(GRP[v])LASTV[GRP[v]]=v;IGR.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===GRP[v]?'page':'false'));if(v==='corales')kShow();if(v==='dron')dShow();if(v==='home')bests();if(v==='records')rRender();scrollTo(0,0)}
+/* los enlaces #vista de Ingroup no deben tocar la dirección de la app principal */
+IGR.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||!IGR.contains(a))return;e.preventDefault();const h=a.getAttribute('href').slice(1);if(!h)igGo('');else if(VIEWS.includes(h)){ac();igGo(h)}},true);
 IGR.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ac();igGo(b.dataset.go)});
 IGR.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>igGo(''));IGR.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ac();igGo(LASTV[b.dataset.tab]||b.dataset.tab)});
 function bests(){const t=MODES.map(([k,n])=>[n,(board(k)[0]||{}).s]).filter(x=>x[1]);$('#bests').innerHTML=t.length?'Tus mejores: '+t.map(([n,v])=>`${n} <b>${v}</b>`).join(' · '):''}
@@ -819,7 +823,7 @@ function kShow(){if(!K.c)kLoad(CO.find(c=>/nun-danket/.test(c.id))||CO[0]);else{
 function kReset(){kHalt();K.pos=0;K.cur=-1;if(K.c){kUI();kFrame(true)}}
 
 chips($('#rTabs'),MODES.map(m=>[m[1]]),0,i=>{rSel=i;rRender()});
-chips($('#rScope'),[['Mis récords'],['Ranked']],0,i=>{rRank=i===1;rRender()});
+chips($('#rScope'),[['Mis récords'],['Ranking']],0,i=>{rRank=i===1;rRender()});
 route();
 
  /* mientras haya una ventana abierta de Ingroup, se esconde la barra de In Brass */
