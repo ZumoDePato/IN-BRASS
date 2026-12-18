@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121214">
+<title>In Brass</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b0c;color:#f2e9dc;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;text-align:center}
+h1{color:#d3a84c;letter-spacing:.08em;font-size:22px;margin:0 0 14px}
+p{color:#b8a89c;max-width:340px;line-height:1.5;margin:0 0 22px;font-size:15px}
+a{display:inline-block;background:#d3a84c;color:#121214;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px}
+small{display:block;margin-top:22px;color:#8a7d73;max-width:340px;font-size:13px;line-height:1.45}
+</style></head><body><main>
+<h1>IN BRASS SE HA MUDADO</h1>
+<p>Ahora In Brass funciona con licencia. Pulsa el botón para activarla en la nueva dirección.</p>
+<a id="ir" href="https://in-brass.itsrubencete002006.workers.dev/">Activar mi licencia</a>
+<small>En iPhone: cuando la actives, borra este icono de la pantalla de inicio y vuelve a añadir In Brass desde Safari (Compartir → Añadir a pantalla de inicio).</small>
+</main>
+<script>
+(async function(){
+  var destino='https://in-brass.itsrubencete002006.workers.dev'+(location.pathname.indexOf('/ingroup')>=0?'/ingroup/':'/');
+  document.getElementById('ir').href=destino;
+  try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister();}}catch(e){}
+  try{if(window.caches){var ks=await caches.keys();for(var k of ks)await caches.delete(k);}}catch(e){}
+  try{localStorage.removeItem('ib_license');}catch(e){}
+  setTimeout(function(){location.replace(destino);},1500);
+})();
+</script></body></html>
