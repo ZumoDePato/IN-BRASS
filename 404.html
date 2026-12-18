@@ -19,7 +19,7 @@ small{display:block;margin-top:22px;color:#8a7d73;max-width:340px;font-size:13px
 </main>
 <script>
 (async function(){
-  var destino='https://in-brass.itsrubencete002006.workers.dev'+(location.pathname.indexOf('/ingroup')>=0?'/ingroup/':'/');
+  var destino='https://in-brass.itsrubencete002006.workers.dev'+(location.pathname.toLowerCase().indexOf('/ingroup')>=0?'/ingroup/':'/');
   document.getElementById('ir').href=destino;
   try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister();}}catch(e){}
   try{if(window.caches){var ks=await caches.keys();for(var k of ks)await caches.delete(k);}}catch(e){}
